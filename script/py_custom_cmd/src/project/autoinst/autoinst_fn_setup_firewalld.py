@@ -112,12 +112,23 @@ def setup_firewalld_active(info_syst) -> None:
             _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
-        # --- icmp ------------------------------------------------------------
+    # --- ipv4: icmp ----------------------------------------------------------
         _shel_comd = rf'''
             firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-            --add-rich-rule='rule family="{_addr["group"]}"
-            source address="{_addr["range"]}"
+            --add-rich-rule='rule family="ipv4"
+            source address="{_ipv4_rang}"
             protocol value="icmp"
+            accept'
+        '''
+        _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+        if _result.returncode != 0 and _result.stderr:
+            print(_result.stderr)
+    # --- ipv6: icmp ----------------------------------------------------------
+        _shel_comd = rf'''
+            firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
+            --add-rich-rule='rule family="ipv6"
+            source address="{_link_rang}"
+            protocol value="ipv6-icmp"
             accept'
         '''
         _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)

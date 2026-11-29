@@ -1,7 +1,9 @@
 # --- python library ----------------------------------------------------------
 import os
+import re
 import shutil
 from pathlib import Path
+from re import Pattern
 from subprocess import CompletedProcess
 
 # --- my library --------------------------------------------------------------
@@ -97,14 +99,30 @@ def setup_vmware(info_syst) -> None:
             file_origin(info_syst=info_syst, orig_path=_ftab_path)
             _head_list: list[str] = []
             _foot_list: list[str] = []
+            _hold_list: list[str] = []
             _flag_bool: bool = False
-            for _read in _read_text:
-                if "/srv/" in _read:
+            _hold_bool: bool = False
+            _ptrn_hold: Pattern = re.compile(r"#\s*<file\s+system>")
+            _ptrn_foot: Pattern = re.compile(r"^#*/srv")
+            for _read_line in _read_text.splitlines():
+                if not _hold_bool and _ptrn_hold.match(_read_line):
+                    _hold_bool = True
+                    _hold_list.append(_read_line)
+                    continue
+                if not _flag_bool and _ptrn_foot.match(_read_line):
                     _flag_bool = True
-                if _flag_bool:
-                    _foot_list.append(_read)
+                if not _flag_bool:
+                    if _hold_list:
+                        _head_list += _hold_list
+                        _hold_list = []
+                        _hold_bool = False
+                    _head_list.append(_read_line)
                 else:
-                    _head_list.append(_read)
+                    if _hold_list:
+                        _foot_list += _hold_list
+                        _hold_list = []
+                        _hold_bool = False
+                    _foot_list.append(_read_line)
             _writ_text = "\n".join(s for s in _head_list + _fmat_list + _foot_list)
             fwrite(dest_path=_ftab_path, data=_writ_text, text=True, backup=False)
             # --- check mount -------------------------------------------------

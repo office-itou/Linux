@@ -92,9 +92,10 @@ def setup_netman(info_syst) -> None:
             _conf_sufx: str = ""
             for _dirs_path in [_nman_path, _runs_path]:
                 _scon_path: Path = _dirs_path / "system-connections"
-                if _scon_path.glob("*.nmconnection"):
-                    _conf_sufx: str = "nmconnection"
-                    break
+                for _find_path in _scon_path.glob("*.nmconnection"):
+                    if _find_path.name != "lo.nmconnection":
+                        _conf_sufx: str = "nmconnection"
+                        break
             _conf_name: str = (
                 f"{_data.nwrk_devs}.nmconnection"
                 if _conf_sufx
@@ -148,31 +149,20 @@ def setup_netman(info_syst) -> None:
                     _conf_uuid: str = str(_uuid_list[1])
             # --- output ------------------------------------------------------
             if _conf_uuid:
-                _shel_comd: str = (
-                    rf"nmcli connection modify uuid {_conf_uuid} {' '.join(_parm_list)}"
-                )
-                _result: CompletedProcess = run_subprocess(_shel_comd)
-                if _result.returncode != 0 and _result.stderr:
-                    print(_result.stderr)
-                    message_alert(_caller, f"{'failed':<10}:{_shel_comd}", omit=True)
-                _writ_text: str = str(
-                    _result.stdout.splitlines() if _result.returncode == 0 else ""
-                )
-                fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
-                shutil.chown(path=_conf_path, user="root", group="root")
-                os.chmod(_conf_path, 0o600)
+                _shel_comd: str = rf"nmcli connection modify uuid {_conf_uuid}"
             else:
-                _shel_comd: str = (
-                    rf"nmcli --offline connection add {' '.join(_parm_list)}"
-                )
-                _result: CompletedProcess = run_subprocess(_shel_comd)
-                if _result.returncode != 0 and _result.stderr:
-                    print(_result.stderr)
-                    message_alert(_caller, f"{'failed':<10}:{_shel_comd}", omit=True)
-                _writ_text: str = str(
-                    _result.stdout.splitlines() if _result.returncode == 0 else ""
-                )
-                fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
+                _shel_comd: str = r"nmcli --offline connection add"
+            _parm_text: str = " ".join(_parm_list)
+            _result: CompletedProcess = run_subprocess(rf"{_shel_comd} {_parm_text}")
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+                message_alert(_caller, f"{'failed':<10}:{_shel_comd}", omit=True)
+            _writ_text: str = str(
+                _result.stdout.splitlines() if _result.returncode == 0 else ""
+            )
+            fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
+            shutil.chown(path=_conf_path, user="root", group="root")
+            os.chmod(_conf_path, 0o600)
             file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- dns.conf ------------------------------------------------------------
         _conf_path: Path = Path(f"{_nman_path}/conf.d/dns.conf")

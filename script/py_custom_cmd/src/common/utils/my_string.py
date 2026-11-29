@@ -53,7 +53,7 @@ def eprint(full_text, *args, **kwargs):
 
     # GUIの窓が一つもない、またはCUI環境なら標準エラー出力へ
     if not has_written:
-        print(full_text, file=sys.stderr)
+        print(full_text, file=sys.stdout)
 
 
 def count_full_width(src_text: str) -> int:

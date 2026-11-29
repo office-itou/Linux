@@ -28,14 +28,14 @@ goto menu
 
 :debian-server
 set messages Loading Debian ${vers} Server ...
-set parmauto auto=true preseed/url=${srvrhttp}/conf/preseed/ps_debian_server.cfg
+set parmauto auto=true preseed/url=${srvrhttp}/conf/preseed/ps_debian-${vers}_server.cfg
 set imgsdirs ${srvrhttp}/imgs/debian-mini-${vers}
 #set exptdirs ${srvraddr}:/srv/exports/nfs/imgs/debian-mini-${vers}
 goto debian-common
 
 :debian-desktop
 set messages Loading Debian ${vers} Desktop ...
-set parmauto auto=true preseed/url=${srvrhttp}/conf/preseed/ps_debian_desktop.cfg
+set parmauto auto=true preseed/url=${srvrhttp}/conf/preseed/ps_debian-${vers}_desktop.cfg
 set imgsdirs ${srvrhttp}/imgs/debian-mini-${vers}
 #set exptdirs ${srvraddr}:/srv/exports/nfs/imgs/debian-mini-${vers}
 goto debian-common

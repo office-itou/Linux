@@ -59,6 +59,7 @@ def setup_samba(info_syst) -> None:
             file_backup(info_syst=info_syst, orig_path=_conf_path)
             file_origin(info_syst=info_syst, orig_path=_conf_path)
             _envs_list["_CONF_PATH"] = str(_conf_path)
+            _envs_list["_SAMB_NSSW"] = str(" ".join(_data.samb_nssw))
             _shel_comd: str = r"""
                 sed -e '/^hosts:[ \t]\+/       {' \
                     -e 's/\(files\).*$/\1/'       \

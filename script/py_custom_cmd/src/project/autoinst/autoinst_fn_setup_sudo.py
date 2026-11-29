@@ -39,7 +39,9 @@ def setup_sudo(info_syst) -> None:
         message_info(_caller, f"{'setup':<10}:sudoers", omit=True)
         _conf_file: str = "/etc/sudoers"
         _conf_path: Path = addpath(base=_tget_path, path=Path(_conf_file))
-        _tmpl_path: Path = addpath(base=_tget_path, path=(Path("/usr") / _conf_file))
+        _tmpl_path: Path = addpath(
+            base=_tget_path, path=Path("/usr") / _conf_file.lstrip("/")
+        )
         if not _conf_path.exists and _tmpl_path.exists():
             fcopy(src_path=_tmpl_path, dest_path=_conf_path, backup=False)
         if _conf_path.exists():

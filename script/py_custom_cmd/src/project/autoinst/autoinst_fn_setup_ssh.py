@@ -56,12 +56,12 @@ def setup_ssh(info_syst) -> None:
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
         elif _result.stdout:
-            _root_lgin: str = str(_result.stdout).strip("\n").strip() + r"\|"
+            _root_lgin: str = str(_result.stdout).strip("\n").strip()
             message_info(_caller, f"{'info':<10}:root login {_root_lgin}", omit=True)
             _conf_path: Path = addpath(
                 base=_tget_path, path=Path("/etc/ssh/sshd_config.d/default.conf")
             )
-            if _conf_path.exists():
+            if not _conf_path.exists():
                 file_backup(info_syst=info_syst, orig_path=_conf_path)
                 file_origin(info_syst=info_syst, orig_path=_conf_path)
                 _read_text: str = (

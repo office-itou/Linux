@@ -107,7 +107,7 @@ def fcopy(src_path: Path, dest_path: Path, backup: bool = False) -> None:
         _src_path: Path = src_path.resolve()
         _dest_path: Path = dest_path.resolve()
         _dest_path.parent.mkdir(parents=True, exist_ok=True)
-        if bool:
+        if backup:
             fbackup(_dest_path)
         shutil.copy2(_src_path, _dest_path)
     except (OSError, Exception) as e:  # noqa: BLE001

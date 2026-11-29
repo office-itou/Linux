@@ -10,6 +10,7 @@ from common.utils import (
     debug_logger,
     delpath,
     find_serivce,
+    fread,
     fwrite,
     get_caller_name,
     handle_fatal_error,
@@ -39,29 +40,35 @@ def setup_dnsmasq(info_syst) -> None:
         file_backup(info_syst=info_syst, orig_path=_srvc_path)
         file_origin(info_syst=info_syst, orig_path=_srvc_path)
         _envs_list = os.environ.copy()
-        _envs_list["_SRVC_PATH"] = str(_srvc_path)
-        _shel_comd = r"""
-            sed -e '/^\[Unit\]$/,/^\[.\+\]/                       {' \
-                -e '/^Requires=/                            s/^/#/g' \
-                -e '/^After=/                               s/^/#/g' \
-                -e '/^Description=/a Requires=network-online.target' \
-                -e '/^Description=/a After=network-online.target'    \
-                -e '                                              }' \
-                -i "${_SRVC_PATH:?}"
-        """
-        _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-        file_backup(info_syst=info_syst, orig_path=_srvc_path, mode="init")
+        _find_text: str = r"Requires=network-online.target"
+        _read_text: str = (
+            fread(src_path=_srvc_path, text=True) + "\n" if _srvc_path.exists() else ""
+        )
+        if _find_text not in _read_text:
+            _envs_list["_SRVC_PATH"] = str(_srvc_path)
+            _shel_comd = r"""
+                sed -e '/^\[Unit\]$/,/^\[.\+\]/                       {' \
+                    -e '/^Requires=/                            s/^/#/g' \
+                    -e '/^After=/                               s/^/#/g' \
+                    -e '/^Description=/a Requires=network-online.target' \
+                    -e '/^Description=/a After=network-online.target'    \
+                    -e '                                              }' \
+                    -i "${_SRVC_PATH:?}"
+            """
+            _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+            file_backup(info_syst=info_syst, orig_path=_srvc_path, mode="init")
         # --- dnsmasq ---------------------------------------------------------
         _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/default/dnsmasq"))
         if _conf_path.exists():
             file_backup(info_syst=info_syst, orig_path=_conf_path)
             file_origin(info_syst=info_syst, orig_path=_conf_path)
+            _envs_list["_CONF_PATH"] = str(_conf_path)
             _shel_comd = r"""
                 sed -e 's/^#\(IGNORE_RESOLVCONF\)=.*$/\1=yes/' \
                     -e 's/^#\(DNSMASQ_EXCEPT\)=.*$/\1="lo"/'   \
-                    -i "${_SRVC_PATH:?}"
+                    -i "${_CONF_PATH:?}"
             """
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
@@ -113,7 +120,7 @@ def setup_dnsmasq(info_syst) -> None:
 			
 			# --- dhcp --------------------------------------------------------------------
 			{_fmat_parm.format(f"dhcp-range={_data.ipv4_uadr}.0,proxy,24", r"# proxy dhcp")}
-			{_fmat_parm.format(f"dhcp-range={_data.ipv4_uadr}.64,{_data.ipv4_uadr}.79,12h", r"# dhcp range")}
+			{_fmat_parm.format(f"#dhcp-range={_data.ipv4_uadr}.64,{_data.ipv4_uadr}.79,12h", r"# dhcp range")}
 			{_fmat_parm.format(r"#dhcp-option=option:netmask,255.255.255.0", r"#  1 netmask")}
 			{_fmat_parm.format(f"#dhcp-option=option:router,{_data.ipv4_gway}", r"#  3 router")}
 			{_fmat_parm.format(f"#dhcp-option=option:dns-server,{_data.ipv4_addr},{_data.ipv4_gway}", r"#  6 dns-server")}

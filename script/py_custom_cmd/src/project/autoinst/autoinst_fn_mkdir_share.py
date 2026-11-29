@@ -140,7 +140,7 @@ def mkdir_share_create_fstab(info_dirs):
                         _line["fsys"], _line["mntp"], "none", "bind,ro", "0", "0"
                     ),
                 )
-            _writ_text = "\n".join(_fmat_list)
+            _writ_text = "\n".join(_fmat_list) + "\n"
             fwrite(dest_path=_ftab_path, data=_writ_text, text=True, backup=False)
             # --- check mount -------------------------------------------------
             message_info(_caller, f"{'info':<10}:check mount", omit=True)
@@ -176,9 +176,9 @@ def mkdir_share_create_symlink(info_dirs):
             _srcs_path: Path = addpath(base=_tget_path, path=Path(_line["tget"]))
             _dest_path: Path = addpath(base=_tget_path, path=Path(_line["dest"]))
             if str(_line["dest"]).endswith("/"):
-                #print(f"_dest_path:{Path(_line["tget"]).name}")
+                # print(f"_dest_path:{Path(_line["tget"]).name}")
                 _dest_path = _dest_path / Path(_line["tget"]).name
-                #print(f"_dest_path:{_dest_path}")
+                # print(f"_dest_path:{_dest_path}")
             if not _srcs_path.exists():
                 message_warn(_caller, f"create: [{_srcs_path}]", omit=True)
                 if str(_srcs_path).endswith("syslinux.cfg"):

@@ -39,8 +39,8 @@ def setup_skel_user(info_syst) -> None:
             file_backup(info_syst=info_syst, orig_path=_skel_path)
             file_origin(info_syst=info_syst, orig_path=_skel_path)
             _read_text: str = (
-                fread(src_path=_conf_path, text=True) + "\n"
-                if _conf_path.exists()
+                fread(src_path=_skel_path, text=True) + "\n"
+                if _skel_path.exists()
                 else ""
             )
             if _tags_text not in _read_text:
@@ -58,20 +58,28 @@ def setup_skel_user(info_syst) -> None:
 					alias ip='ip -color=auto'
 					alias ls='ls --color=auto'
 				""")  # noqa: E101
-                fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
-                file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
+                fwrite(
+                    dest_path=_skel_path,
+                    data=_writ_text,
+                    text=True,
+                    backup=False,
+                    append=True,
+                )
+                file_backup(info_syst=info_syst, orig_path=_skel_path, mode="init")
         # --- .bash_history ---------------------------------------------------
-        if not shutil.which("apt-get"):
+        if shutil.which("apt-get"):
             _conf_path: Path = addpath(
                 base=_tget_path, path=Path("/etc/skel/.bash_history")
             )
             file_backup(info_syst=info_syst, orig_path=_conf_path)
             file_origin(info_syst=info_syst, orig_path=_conf_path)
-            _writ_text: str = "sudo bash -c 'apt-get update && apt-get -y upgrade && apt-get -y dist-upgrade'"  # noqa: E501
+            _writ_text: str = cat(r"""
+				sudo bash -c 'apt-get update && apt-get -y upgrade && apt-get -y dist-upgrade'
+			""")  # noqa: E501
             fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
             file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- .vimrc ----------------------------------------------------------
-        if not shutil.which("vim"):
+        if shutil.which("vim"):
             _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/skel/.vimrc"))
             file_backup(info_syst=info_syst, orig_path=_conf_path)
             file_origin(info_syst=info_syst, orig_path=_conf_path)
@@ -89,8 +97,8 @@ def setup_skel_user(info_syst) -> None:
             fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
             file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- .curlrc ---------------------------------------------------------
-        if not shutil.which("curl"):
-            _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/skel/.vimrc"))
+        if shutil.which("curl"):
+            _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/skel/.curlrc"))
             file_backup(info_syst=info_syst, orig_path=_conf_path)
             file_origin(info_syst=info_syst, orig_path=_conf_path)
             _writ_text: str = cat(r"""

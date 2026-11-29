@@ -86,20 +86,22 @@ def get_conf_file(info_syst) -> None:
                 # dest_path.parent.mkdir(parents=True, exist_ok=True)
                 # run_subprocess(_comd_list)
             case s if "cdrom" == s or "hd:sr" in _tget_pars.path:
-                _tget_path = (
-                    Path(_tget_pars.path)
+                _tget_path: Path = Path(
+                    _tget_pars.path
                     if ":" not in _tget_pars.path
                     else ":".join(_tget_pars.path.split(":")[1:])
                 )
-                _srcs_path = Path("/mnt/install/repo") / _tget_path
+                _srcs_path: Path = Path("/mnt/install/repo") / _tget_path.relative_to(
+                    "/"
+                )
                 if _srcs_path.exists():
                     message_info(_caller, f"{'copy':<10}:{_srcs_path}", omit=True)
                     fcopy(src_path=_srcs_path, dest_path=_dest_path, backup=False)
                 else:
                     message_warn(_caller, f"{'not exist':<10}:{_srcs_path}", omit=True)
             case "hd" | "dvd" | "cd":
-                _tget_path = (
-                    Path(_tget_pars.path)
+                _tget_path: Path = Path(
+                    _tget_pars.path
                     if ":" not in _tget_pars.path
                     else ":".join(_tget_pars.path.split(":")[1:])
                 )
@@ -154,12 +156,14 @@ def get_conf_file(info_syst) -> None:
             case _:
                 match _tget_pars.path:
                     case "cdrom":
-                        _tget_path = (
-                            Path(_tget_pars.path)
+                        _tget_path: Path = Path(
+                            _tget_pars.path
                             if ":" not in _tget_pars.path
                             else ":".join(_tget_pars.path.split(":")[1:])
                         )
-                        _srcs_path = Path("/mnt/install/repo") / _tget_path
+                        _srcs_path = Path("/mnt/install/repo") / _tget_path.relative_to(
+                            "/"
+                        )
                         if _srcs_path.exists():
                             message_info(
                                 _caller, f"{'copy':<10}:{_srcs_path}", omit=True

@@ -15,6 +15,7 @@ from common.utils import (
     debug_logger,
     get_caller_name,
     handle_fatal_error,
+    is_vm_type,
     message_alert,
     message_info,
     message_warn,
@@ -105,7 +106,7 @@ class InfoNetworkIF:
         message_info(_caller, f"{'info':<10}:{self.data.name}:hostname", omit=True)
         _shel_comd: str = ""
         _host_name: str = ""
-        if shutil.which("hostnamectl"):
+        if shutil.which("hostnamectl") and not is_vm_type():
             _shel_comd: str = r"hostnamectl hostname"
         elif shutil.which("hostname"):
             _shel_comd: str = r"hostname -f"
@@ -157,10 +158,11 @@ class InfoNetworkIF:
         _caller = get_caller_name()
         message_info(_caller, f"{'info':<10}:{self.data.name}:nameserver", omit=True)
         _shel_comd: str = ""
-        if shutil.which("resolvectl"):
-            _shel_comd: str = r'resolvectl status "${_NICS_NAME:?}"'
-        elif shutil.which("systemd-resolve"):
-            _shel_comd: str = r'systemd-resolve --status "${_NICS_NAME:?}"'
+        if not is_vm_type():
+            if shutil.which("resolvectl"):
+                _shel_comd: str = r'resolvectl status "${_NICS_NAME:?}"'
+            elif shutil.which("systemd-resolve"):
+                _shel_comd: str = r'systemd-resolve --status "${_NICS_NAME:?}"'
         if _shel_comd:
             _envs_list: dict[str, str] = os.environ.copy()
             _envs_list["_NICS_NAME"] = str(self.data.name)
@@ -334,7 +336,7 @@ class InfoNetworkIF:
 
 
 @debug_logger
-#def find_nic(base_path: Path = Path("/sys/devices")) -> str | None:
+# def find_nic(base_path: Path = Path("/sys/devices")) -> str | None:
 #    for _find_path in base_path.rglob("**/net/*"):
 def find_nic(base_path: Path = Path("/sys/class/net")) -> str | None:
     for _find_path in base_path.glob("*"):

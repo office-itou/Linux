@@ -26,6 +26,7 @@ class SystemData:
     # --- global: system ------------------------------------------------------
     program_name: str | None = None
     program_path: Path | None = None
+    terminal: bool | None = None
     columns: int = 0
     rows: int = 0
     elapsed: float = 0.0
@@ -66,7 +67,14 @@ class InfoSystem:
 
         import __main__
 
-        terminal_size: os.terminal_size = shutil.get_terminal_size()
+        terminal: bool = False
+        try:
+            terminal_size: os.terminal_size = os.get_terminal_size
+            terminal: bool = True
+        except (OSError, Exception):  # noqa: BLE001
+            pass
+        terminal_size: os.terminal_size = shutil.get_terminal_size(fallback=(80, 24))
+
         # 実行中のプログラム名とユーザー環境情報の取得
         program_path: Path | None = (
             Path(__main__.__file__) if hasattr(__main__, "__file__") else None
@@ -105,6 +113,7 @@ class InfoSystem:
             debugout=debugout,
             program_name=program_name,
             program_path=program_path,
+            terminal=terminal,
             columns=columns,
             rows=rows,
             exec_user=exec_user if exec_user else "",

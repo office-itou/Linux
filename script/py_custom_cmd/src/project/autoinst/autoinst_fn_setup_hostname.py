@@ -1,6 +1,8 @@
 # --- python library ----------------------------------------------------------
+import os
 import shutil
 from pathlib import Path
+from subprocess import CompletedProcess
 
 # --- my library --------------------------------------------------------------
 from common.utils import (
@@ -9,7 +11,6 @@ from common.utils import (
     fwrite,
     get_caller_name,
     handle_fatal_error,
-    message_alert,
     message_info,
     run_subprocess,
 )
@@ -34,46 +35,35 @@ def setup_hostname(info_syst) -> None:
         _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/hostname"))
         file_backup(info_syst=info_syst, orig_path=_conf_path)
         file_origin(info_syst=info_syst, orig_path=_conf_path)
-        if shutil.which("hostnamectl"):
-            _comd_list: list[str] = ["hostnamectl", "hostname", _data.nwrk_fqdn]
-            _result = run_subprocess(_comd_list)
-            if _result.returncode == 0:
-                message_info(
-                    _caller, f"{'success':<10}:{' '.join(_comd_list)}", omit=True
-                )
-            else:
-                message_info(
-                    _caller, f"{'failed':<10}:{' '.join(_comd_list)}", omit=True
-                )
-            _comd_list: list[str] = ["hostnamectl", "status"]
-            _result = run_subprocess(_comd_list)
-            if _result.returncode == 0:
-                message_info(_caller, f"{'info':<10}:{_result.stdout}", omit=True)
-            else:
-                message_alert(
-                    _caller, f"{'failed':<10}:{' '.join(_comd_list)}", omit=True
-                )
+        _envs_list = os.environ.copy()
+        _envs_list["_HOST_NAME"] = _data.nwrk_fqdn
+        # --- setup -----------------------------------------------------------
+        _shel_comd: str = ""
+        if shutil.which("hostnamectl") and not info_syst.data.tget_chrt:
+            _shel_comd: str = r'hostnamectl hostname "${_HOST_NAME:?}"'
+        else:
+            if shutil.which("hostname"):
+                _shel_comd: str = r'hostname -b "${_HOST_NAME:?}"'
+            fwrite(
+                dest_path=_conf_path,
+                data=_data.nwrk_fqdn + "\n",
+                text=True,
+                backup=False,
+            )
+        if _shel_comd:
+            _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+        # --- print -----------------------------------------------------------
+        _shel_comd: str = ""
+        if shutil.which("hostnamectl") and not info_syst.data.tget_chrt:
+            _shel_comd: str = r"hostnamectl status"
         elif shutil.which("hostname"):
-            _comd_list: list[str] = ["hostname", _data.nwrk_fqdn]
-            _result = run_subprocess(_comd_list)
-            if _result.returncode == 0:
-                message_info(
-                    _caller, f"{'success':<10}:{' '.join(_comd_list)}", omit=True
-                )
-            else:
-                message_info(
-                    _caller, f"{'failed':<10}:{' '.join(_comd_list)}", omit=True
-                )
-            _comd_list: list[str] = ["hostname"]
-            _result = run_subprocess(_comd_list)
-            if _result.returncode == 0:
-                message_info(_caller, f"{'info':<10}:{_result.stdout}", omit=True)
-            else:
-                message_alert(
-                    _caller, f"{'failed':<10}:{' '.join(_comd_list)}", omit=True
-                )
-        elif _conf_path.exists():
-            fwrite(dest_path=_conf_path, data=_data.nwrk_fqdn, text=True, backup=False)
+            _shel_comd: str = r"hostname -f"
+        if _shel_comd:
+            _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
         file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
