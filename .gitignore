@@ -3,6 +3,8 @@
 *.SAV
 Thumbs.db
 __pycache__
+_backup
+_results
 build
 dist
 *.spec
