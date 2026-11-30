@@ -1,4 +1,4 @@
-"""Common Function Package: shared [generated: 2026/11/26 16:13:16 JST (+0900)]"""
+"""Common Function Package: shared [generated: 2026/11/30 10:20:03 JST (+0900)]"""
 
 # --- Python library ----------------------------------------------------------
 import importlib  # noqa: E402

@@ -1,4 +1,5 @@
 # --- python library ----------------------------------------------------------
+from ipaddress import IPv4Interface, IPv6Interface
 from pathlib import Path
 
 # --- my library --------------------------------------------------------------
@@ -11,6 +12,12 @@ from common.utils import (
     get_caller_name,
     handle_fatal_error,
     message_info,
+)
+
+from autoinst_fn_setup_network import (
+    get_range_ipv4,
+    get_range_ipv6,
+    get_range_link,
 )
 
 # --- import module -----------------------------------------------------------
@@ -29,6 +36,9 @@ def setup_tcp_wrapper(info_syst) -> None:
         return
     try:
         message_info(_caller, f"{'setup':<10}:tcp wrapper", omit=True)
+        _ipv4_rang: str = get_range_ipv4(info_syst)
+        _ipv6_rang: str = get_range_ipv6(info_syst, ipv6raw=False)
+        _link_rang: str = get_range_link(info_syst, ipv6raw=False)
         # --- hosts.allow -----------------------------------------------------
         _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/hosts.allow"))
         file_backup(info_syst=info_syst, orig_path=_conf_path)
@@ -40,8 +50,8 @@ def setup_tcp_wrapper(info_syst) -> None:
         if _tags_text not in _read_text:
             _writ_text: str = cat(rf"""
 				{_tags_text}
-				ALL: [fe80::]/10
-				ALL: {_data.ipv4_uadr}.0/{_data.ipv4_prfx}
+				ALL: {_link_rang}
+				ALL: {_ipv4_rang}
 			""")
             fwrite(
                 dest_path=_conf_path,

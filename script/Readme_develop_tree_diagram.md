@@ -8,14 +8,82 @@
   |-- exports
   |   |-- nbd
   |   |-- nfs
-  |   |   |-- conf (mount bind -> /srv/user/share/conf)
-  |   |   `-- imgs (mount bind -> /srv/user/share/imgs)
+  |   |   |-- conf
+  |   |   |   |-- _data
+  |   |   |   |-- _keyring
+  |   |   |   |-- _mkosi
+  |   |   |   |   |-- _template
+  |   |   |   |   |-- mkosi.build.d
+  |   |   |   |   |-- mkosi.clean.d
+  |   |   |   |   |-- mkosi.conf.d
+  |   |   |   |   |-- mkosi.extra
+  |   |   |   |   |-- mkosi.finalize.d
+  |   |   |   |   |-- mkosi.postinst.d
+  |   |   |   |   |-- mkosi.postoutput.d
+  |   |   |   |   |-- mkosi.prepare.d
+  |   |   |   |   |-- mkosi.repart
+  |   |   |   |   |-- mkosi.sync.d
+  |   |   |   |   |-- repository
+  |   |   |   |   `-- script
+  |   |   |   |-- _template
+  |   |   |   |-- agama
+  |   |   |   |-- autoyast
+  |   |   |   |-- kickstart
+  |   |   |   |-- nocloud
+  |   |   |   |   |-- ubuntu_desktop
+  |   |   |   |   `-- ubuntu_server
+  |   |   |   |-- preseed
+  |   |   |   |-- script
+  |   |   |   `-- windows
+  |   |   `-- imgs
   |   `-- smb
-  |       |-- conf (mount bind -> /srv/user/share/conf)
-  |       |-- imgs (mount bind -> /srv/user/share/imgs)
-  |       |-- isos (mount bind -> /srv/user/share/isos)
-  |       |-- load (mount bind -> /srv/user/share/load)
-  |       `-- rmak (mount bind -> /srv/user/share/rmak)
+  |       |-- conf
+  |       |   |-- _data
+  |       |   |-- _keyring
+  |       |   |-- _mkosi
+  |       |   |   |-- _template
+  |       |   |   |-- mkosi.build.d
+  |       |   |   |-- mkosi.clean.d
+  |       |   |   |-- mkosi.conf.d
+  |       |   |   |-- mkosi.extra
+  |       |   |   |-- mkosi.finalize.d
+  |       |   |   |-- mkosi.postinst.d
+  |       |   |   |-- mkosi.postoutput.d
+  |       |   |   |-- mkosi.prepare.d
+  |       |   |   |-- mkosi.repart
+  |       |   |   |-- mkosi.sync.d
+  |       |   |   |-- repository
+  |       |   |   `-- script
+  |       |   |-- _template
+  |       |   |-- agama
+  |       |   |-- autoyast
+  |       |   |-- kickstart
+  |       |   |-- nocloud
+  |       |   |   |-- ubuntu_desktop
+  |       |   |   `-- ubuntu_server
+  |       |   |-- preseed
+  |       |   |-- script
+  |       |   `-- windows
+  |       |-- imgs
+  |       |-- isos
+  |       |   |-- linux
+  |       |   |   |-- almalinux
+  |       |   |   |-- centos
+  |       |   |   |-- debian
+  |       |   |   |-- fedora
+  |       |   |   |-- memtest86plus
+  |       |   |   |-- miraclelinux
+  |       |   |   |-- opensuse
+  |       |   |   |-- rockylinux
+  |       |   |   `-- ubuntu
+  |       |   `-- windows
+  |       |       |-- aomei
+  |       |       |-- ati
+  |       |       |-- windows-10
+  |       |       |-- windows-11
+  |       |       `-- winpe
+  |       |-- load
+  |       `-- rmak
   |-- hgfs
   |-- http
   |   `-- html
@@ -58,6 +126,8 @@
   |   |   |   |   |       |-- ati
   |   |   |   |   |       |-- windows-10
   |   |   |   |   |       |-- windows-11
+  |   |   |   |   |       |-- windows-7
+  |   |   |   |   |       |-- windows-8.1
   |   |   |   |   |       `-- winpe
   |   |   |   |   `-- rmak
   |   |   |   `-- source
@@ -125,9 +195,7 @@
           |   |   |-- mkosi.repart
           |   |   |-- mkosi.sync.d
           |   |   |-- repository
-          |   |   `-- script (mount bind -> /srv/user/share/conf/script)
-          |   |-- _repository
-          |   |   `-- opensuse
+          |   |   `-- script
           |   |-- _template
           |   |-- agama
           |   |-- autoyast

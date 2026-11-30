@@ -1,4 +1,5 @@
 # --- python library ----------------------------------------------------------
+from ipaddress import IPv4Interface, IPv6Interface
 from pathlib import Path
 from subprocess import CompletedProcess
 
@@ -17,6 +18,12 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
+from autoinst_fn_setup_network import (
+    get_range_ipv4,
+    get_range_ipv6,
+    get_range_link,
+)
+
 from autoinst_fn_file_backup import file_backup, file_origin
 
 
@@ -40,28 +47,31 @@ def setup_nfs(info_syst) -> None:
         _conf_path: Path = addpath(base=_tget_path, path=Path(_conf_file))
         file_backup(info_syst=info_syst, orig_path=_conf_path)
         file_origin(info_syst=info_syst, orig_path=_conf_path)
+        _ipv4_rang: str = get_range_ipv4(info_syst)
+        _ipv6_rang: str = get_range_ipv6(info_syst, ipv6raw=True)
+        _link_rang: str = get_range_link(info_syst, ipv6raw=True)
         _writ_text: str = cat(rf"""
 			# exports file: "{_conf_file}"
 			
 			# --- ipv4 --------------------------------------------------------------------
-			{str(_data.expo_path)} {_data.ipv4_uadr}.0/{_data.ipv4_prfx}(rw,sync,no_subtree_check,no_root_squash,fsid=0,crossmnt)
-			{str(_data.xnfs_path)}/{str(_data.conf_path.name)} {_data.ipv4_uadr}.0/{_data.ipv4_prfx}(ro,sync,no_subtree_check,no_root_squash)
-			{str(_data.xnfs_path)}/{str(_data.imgs_path.name)} {_data.ipv4_uadr}.0/{_data.ipv4_prfx}(ro,sync,no_subtree_check,no_root_squash)
+			{str(_data.expo_path)} {_ipv4_rang}(rw,sync,no_subtree_check,no_root_squash,fsid=0,crossmnt)
+			{str(_data.xnfs_path)}/{str(_data.conf_path.name)} {_ipv4_rang}(ro,sync,no_subtree_check,no_root_squash)
+			{str(_data.xnfs_path)}/{str(_data.imgs_path.name)} {_ipv4_rang}(ro,sync,no_subtree_check,no_root_squash)
 			
 			# --- ipv6 --------------------------------------------------------------------
-			#{str(_data.expo_path)} {_data.ipv6_uadr}::/{_data.ipv6_prfx}(rw,sync,no_subtree_check,no_root_squash,fsid=0,crossmnt)
-			#{str(_data.xnfs_path)}/{str(_data.conf_path.name)} {_data.ipv6_uadr}::/{_data.ipv6_prfx}(ro,sync,no_subtree_check,no_root_squash)
-			#{str(_data.xnfs_path)}/{str(_data.imgs_path.name)} {_data.ipv6_uadr}::/{_data.ipv6_prfx}(ro,sync,no_subtree_check,no_root_squash)
+			#{str(_data.expo_path)} {_ipv6_rang}(rw,sync,no_subtree_check,no_root_squash,fsid=0,crossmnt)
+			#{str(_data.xnfs_path)}/{str(_data.conf_path.name)} {_ipv6_rang}(ro,sync,no_subtree_check,no_root_squash)
+			#{str(_data.xnfs_path)}/{str(_data.imgs_path.name)} {_ipv6_rang}(ro,sync,no_subtree_check,no_root_squash)
 			
 			# --- link local --------------------------------------------------------------
-			{str(_data.expo_path)} fe80::/{_data.link_prfx}(rw,sync,no_subtree_check,no_root_squash,fsid=0,crossmnt)
-			{str(_data.xnfs_path)}/{str(_data.conf_path.name)} fe80::/{_data.link_prfx}(ro,sync,no_subtree_check,no_root_squash)
-			{str(_data.xnfs_path)}/{str(_data.imgs_path.name)} fe80::/{_data.link_prfx}(ro,sync,no_subtree_check,no_root_squash)
+			{str(_data.expo_path)} {_link_rang}(rw,sync,no_subtree_check,no_root_squash,fsid=0,crossmnt)
+			{str(_data.xnfs_path)}/{str(_data.conf_path.name)} {_link_rang}(ro,sync,no_subtree_check,no_root_squash)
+			{str(_data.xnfs_path)}/{str(_data.imgs_path.name)} {_link_rang}(ro,sync,no_subtree_check,no_root_squash)
 			
 			# --- server ------------------------------------------------------------------
-			#{str(_data.expo_path)}/srv {_data.ipv4_uadr}.0/{_data.ipv4_prfx}(rw,sync,no_subtree_check,no_root_squash)
-			#{str(_data.expo_path)}/srv {_data.ipv6_uadr}::/{_data.ipv6_prfx}(rw,sync,no_subtree_check,no_root_squash)
-			#{str(_data.expo_path)}/srv fe80::/{_data.link_prfx}(rw,sync,no_subtree_check,no_root_squash)
+			#{str(_data.expo_path)}/srv {_ipv4_rang}(rw,sync,no_subtree_check,no_root_squash)
+			#{str(_data.expo_path)}/srv {_ipv6_rang}(rw,sync,no_subtree_check,no_root_squash)
+			#{str(_data.expo_path)}/srv {_link_rang}(rw,sync,no_subtree_check,no_root_squash)
 			
 			# --- eof ---------------------------------------------------------------------
 		""")  # noqa: E501

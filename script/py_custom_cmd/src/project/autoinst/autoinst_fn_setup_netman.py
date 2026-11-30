@@ -101,10 +101,10 @@ def setup_netman(info_syst) -> None:
                 if _conf_sufx
                 else "Wired connection 1"
             )
-            _conf_path: Path = _nman_path / _conf_name
+            _conf_path: Path = _nman_path / f"system-connections/{_conf_name}"
             _parm_list: list[str] = ["type", "ethernet"]
             if _conf_name:
-                _parm_list += ["connection.id", _conf_name]
+                _parm_list += ["connection.id", f'"{_conf_name}"']
             if _data.nwrk_devs:
                 _parm_list += ["connection.interface-name", _data.nwrk_devs]
             _parm_list += ["connection.autoconnect", "true"]
@@ -152,8 +152,8 @@ def setup_netman(info_syst) -> None:
                 _shel_comd: str = rf"nmcli connection modify uuid {_conf_uuid}"
             else:
                 _shel_comd: str = r"nmcli --offline connection add"
-            _parm_text: str = " ".join(_parm_list)
-            _result: CompletedProcess = run_subprocess(rf"{_shel_comd} {_parm_text}")
+            _shel_comd += " " + " ".join(_parm_list)
+            _result: CompletedProcess = run_subprocess(rf"{_shel_comd}")
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
                 message_alert(_caller, f"{'failed':<10}:{_shel_comd}", omit=True)

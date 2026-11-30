@@ -285,7 +285,7 @@ class InfoNetworkIF:
                             case "inet6":  # parse an ipv6 address
                                 match _scpe_type:
                                     case "global":  # parse an ipv6 address(global)
-                                        if _addr_info.get("temporary", False):
+                                        if not _addr_info.get("temporary", False):
                                             _get_ip_address_json_ipv6(
                                                 self, data=_addr_info
                                             )

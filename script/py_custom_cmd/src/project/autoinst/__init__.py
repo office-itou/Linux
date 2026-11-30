@@ -1,4 +1,4 @@
-"""Common Function Package: autoinst [generated: 2026/11/26 16:13:16 JST (+0900)]"""
+"""Common Function Package: autoinst [generated: 2026/11/30 10:20:03 JST (+0900)]"""
 
 # --- Python library ----------------------------------------------------------
 import importlib  # noqa: E402
@@ -17,6 +17,9 @@ __all__ = [
     "get_conf_file",
     "get_packages_nocloud",
     "get_packages_preseed",
+    "get_range_ipv4",
+    "get_range_ipv6",
+    "get_range_link",
     "mkdir_share",
     "mkdir_share_change_file_mode",
     "mkdir_share_create_directory",
@@ -78,6 +81,9 @@ _MODULE_MAP = {
     "get_conf_file": ".autoinst_fn_get_conf_file",
     "get_packages_nocloud": ".autoinst_fn_package_install",
     "get_packages_preseed": ".autoinst_fn_package_install",
+    "get_range_ipv4": ".autoinst_fn_setup_network",
+    "get_range_ipv6": ".autoinst_fn_setup_network",
+    "get_range_link": ".autoinst_fn_setup_network",
     "mkdir_share": ".autoinst_fn_mkdir_share",
     "mkdir_share_change_file_mode": ".autoinst_fn_mkdir_share",
     "mkdir_share_create_directory": ".autoinst_fn_mkdir_share",

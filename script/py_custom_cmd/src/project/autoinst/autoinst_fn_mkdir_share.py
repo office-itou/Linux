@@ -10,13 +10,11 @@ from common.utils import (
     addpath,
     daemon_reload,
     debug_logger,
-    delpath,
     fread,
     fwrite,
     get_caller_name,
     handle_fatal_error,
     message_info,
-    message_warn,
     run_subprocess,
 )
 
@@ -98,9 +96,9 @@ def mkdir_share_change_file_mode(info_dirs) -> None:
                     _envs_list["_DIRS_SAMB"] = str(_dirs_path)
                     _envs_list["_DIRS_ATTR"] = _dirs_attr
                     _shel_comd: str = r"""
-                        chown -Rf "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_SAMB:?}/"
+                        chown -Rf "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_SAMB:?}/";
                         chmod -Rf "${_DIRS_ATTR:?}" "${_DIRS_SAMB:?}/"
-                    """
+                    """  # noqa: E501
                     _result: CompletedProcess = run_subprocess(
                         _shel_comd, env=_envs_list
                     )
@@ -173,28 +171,21 @@ def mkdir_share_create_symlink(info_dirs):
     try:
         message_info(_caller, f"{'info':<10}:create symbolic link", omit=True)
         for _line in info_dirs.data.slnk:
-            _srcs_path: Path = addpath(base=_tget_path, path=Path(_line["tget"]))
-            _dest_path: Path = addpath(base=_tget_path, path=Path(_line["dest"]))
-            if str(_line["dest"]).endswith("/"):
-                # print(f"_dest_path:{Path(_line["tget"]).name}")
-                _dest_path = _dest_path / Path(_line["tget"]).name
-                # print(f"_dest_path:{_dest_path}")
-            if not _srcs_path.exists():
-                message_warn(_caller, f"create: [{_srcs_path}]", omit=True)
-                if str(_srcs_path).endswith("syslinux.cfg"):
-                    fwrite(dest_path=_srcs_path, data="", text=True, backup=False)
-                    file_backup(
-                        info_syst=info_dirs.syst, orig_path=_srcs_path, mode="init"
-                    )
-                else:
-                    _srcs_path.mkdir(parents=True, exist_ok=True)
-            if not _dest_path.exists():
-                message_info(_caller, f"{'info':<10}:link: [{_dest_path}]", omit=True)
-                _srcs_path = delpath(base=_tget_path, path=_srcs_path)
-                _dest_path.symlink_to(
-                    target=_srcs_path,
-                    target_is_directory=bool(_line["dest"].endswith("/")),
+            _srcs_path: Path = Path(_line["tget"])
+            _link_path: Path = addpath(base=_tget_path, path=Path(_line["link"]))
+            if _line["link"].endswith("/"):
+                _link_path: Path = addpath(
+                    base=_tget_path, path=Path(f"{_line['link']}/{_srcs_path.name}")
                 )
+            _link_path.parent.mkdir(parents=True, exist_ok=True)
+            if not _link_path.exists():
+                message_info(_caller, f"{'info':<10}:{_link_path}", omit=True)
+                _link_path.symlink_to(
+                    target=_srcs_path, target_is_directory=bool(_srcs_path.is_dir())
+                )
+                if not _link_path.exists():
+                    message_info(_caller, f"{'info':<10}:{_link_path}", omit=True)
+                    fwrite(dest_path=_link_path, data="", text=True, backup=False)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e, omit=False, raise_exit=False)
 
@@ -209,7 +200,7 @@ def mkdir_share_create_index_html(info_dirs):
         _indx_path: Path = addpath(base=_tget_path, path=_data.html_path) / "index.html"
         fwrite(
             dest_path=_indx_path,
-            data=f'"Hello, world!" from {_data.nics_fqdn}',
+            data=f'"Hello, world!" from {_data.nics_fqdn}' + "\n",
             text=True,
             backup=False,
         )

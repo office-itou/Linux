@@ -20,6 +20,12 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
+from autoinst_fn_setup_network import (
+    get_range_ipv4,
+    get_range_ipv6,
+    get_range_link,
+)
+
 from autoinst_fn_file_backup import file_backup, file_origin
 
 
@@ -38,36 +44,9 @@ def setup_firewalld_active(info_syst) -> None:
     message_info(
         _caller, f"{'sinfo':<10}:dev={_nwrk_devs},zone={_fwal_zone}", omit=True
     )
-    # --- ipv4 ----------------------------------------------------------------
-    if _data.ipv4_uadr and _data.ipv4_prfx:
-        _interface_ipv4 = IPv4Interface(f"{_data.ipv4_uadr}.0/{_data.ipv4_prfx}")
-    elif _data.nics_ipv4.uadr and _data.nics_ipv4.prfx:
-        _interface_ipv4 = IPv4Interface(
-            f"{_data.nics_ipv4.uadr}.0/{_data.nics_ipv4.prfx}"
-        )
-    else:
-        _interface_ipv4 = IPv4Interface("0.0.0.0/24")
-    # --- ipv6 ----------------------------------------------------------------
-    if _data.ipv6_uadr and _data.ipv6_prfx:
-        _interface_ipv6 = IPv6Interface(f"{_data.ipv6_uadr}::0/{_data.ipv6_prfx}")
-    elif _data.nics_ipv6.uadr and _data.nics_ipv6.prfx:
-        _interface_ipv6 = IPv6Interface(
-            f"{_data.nics_ipv6.uadr}::0/{_data.nics_ipv6.prfx}"
-        )
-    else:
-        _interface_ipv6 = IPv6Interface("::0/64")
-    # --- link local ----------------------------------------------------------
-    if _data.link_uadr and _data.link_prfx:
-        _interface_link = IPv6Interface(f"{_data.link_uadr}::0/{_data.link_prfx}")
-    elif _data.nics_link.uadr and _data.nics_link.prfx:
-        _interface_link = IPv6Interface(
-            f"{_data.nics_link.uadr}::0/{_data.nics_link.prfx}"
-        )
-    else:
-        _interface_link = IPv6Interface("::0/10")
-    _ipv4_rang = _interface_ipv4.network
-    _ipv6_rang = _interface_ipv6.network
-    _link_rang = _interface_link.network
+    _ipv4_rang: str = get_range_ipv4(info_syst)
+    _ipv6_rang: str = get_range_ipv6(info_syst, ipv6raw=True)
+    _link_rang: str = get_range_link(info_syst, ipv6raw=True)
     # --- set default zone ----------------------------------------------------
     _shel_comd = rf"firewall-cmd --quiet --permanent --set-default-zone={_fwal_zone}"
     _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
@@ -112,7 +91,7 @@ def setup_firewalld_active(info_syst) -> None:
             _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
-    # --- ipv4: icmp ----------------------------------------------------------
+        # --- ipv4: icmp ----------------------------------------------------------
         _shel_comd = rf'''
             firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
             --add-rich-rule='rule family="ipv4"
@@ -123,7 +102,7 @@ def setup_firewalld_active(info_syst) -> None:
         _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
-    # --- ipv6: icmp ----------------------------------------------------------
+        # --- ipv6: icmp ----------------------------------------------------------
         _shel_comd = rf'''
             firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
             --add-rich-rule='rule family="ipv6"

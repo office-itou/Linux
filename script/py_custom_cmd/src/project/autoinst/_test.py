@@ -1,39 +1,50 @@
 #!/usr/bin/env python3
-# import os
+import grp
+import os
+import pwd
 import re
 import shutil
-
-# import subprocess
-# import tempfile
-# from dataclasses import dataclass
+import subprocess
+import tempfile
+from dataclasses import dataclass
+from ipaddress import IPv4Interface, IPv6Interface
 from pathlib import Path
 from re import Pattern
+from subprocess import CompletedProcess
 
-# from subprocess import CompletedProcess
-# from subprocess import CompletedProcess
 from common.utils import (
-    # InfoNetworkIF,
+    InfoNetworkIF,
     addpath,
-    # debug_logger,
-    # delpath,
-    # delpath,
-    # find_serivce,
+    daemon_reload,
+    debug_logger,
+    delpath,
+    find_serivce,
     fread,
-    # fwrite,
+    fwrite,
     get_caller_name,
     handle_fatal_error,
-    # ipv4_lower,
-    # ipv4_mask,
-    # ipv4_reverse,
-    # ipv4_upper,
-    # ipv6_full,
-    # ipv6_lower,
-    # ipv6_mask,
-    # ipv6_reverse,
-    # ipv6_upper,
-    # run_subprocess,
+    ipv4_lower,
+    ipv4_mask,
+    ipv4_reverse,
+    ipv4_upper,
+    ipv6_full,
+    ipv6_lower,
+    ipv6_mask,
+    ipv6_reverse,
+    ipv6_upper,
+    message_info,
+    message_warn,
+    run_subprocess,
 )
 
+from autoinst_fn_setup_network import (
+    get_range_ipv4,
+    get_range_ipv6,
+    get_range_link,
+)
+
+from autoinst_def_mkdir_share import InfoSrvDir
+from autoinst_fn_file_backup import file_backup, file_origin
 from autoinst_fn_initialize import initialize
 
 
@@ -41,93 +52,48 @@ _info_syst = initialize()
 _data = _info_syst.data
 
 
-# print(_data.shar_path)
-# print(_data.expo_path)
-# print(_data.hgfs_path)
-# print(_data.html_path)
-# print(_data.samb_path)
-# print(_data.tftp_path)
-# print(_data.user_path)
-# print(_data.pvat_path)
-# print(_data.orig_path)
+print(_data.shar_path)
+print(_data.expo_path)
+print(_data.hgfs_path)
+print(_data.html_path)
+print(_data.samb_path)
+print(_data.tftp_path)
+print(_data.user_path)
+print(_data.pvat_path)
+print(_data.orig_path)
 
 
 def main(info_syst):
     _caller = get_caller_name()
     _data = info_syst.data
     _tget_path: Path = getattr(_data, "tget_path", None)
+    _tget_path: Path = Path("/home/master/target")
+    if _tget_path.exists():
+        for _rmov_path in sorted(_tget_path.rglob("*"), reverse=True):
+            if _rmov_path.is_file(follow_symlinks=False) or _rmov_path.is_symlink():
+                os.remove(_rmov_path)
+            elif _rmov_path.is_dir(follow_symlinks=False):
+                os.removedirs(_rmov_path)
+    _tget_path.mkdir(parents=True, exist_ok=True)
     try:
-        _ftab_path: Path = addpath(base=_tget_path, path=Path("/etc/fstab.orig"))
-        _read_text: str = fread(src_path=_ftab_path, text=True)
-        if "a.host:/" not in _read_text:
-            _head_list: list[str] = []
-            _foot_list: list[str] = []
-            _hold_list: list[str] = []
-            _flag_bool: bool = False
-            _hold_bool: bool = False
-            # _ptrn_splt: Pattern = re.compile(
-            #    "^(.+)(#[ \t]*<file[ \t]+system>.+\n#*/srv.+)$"
-            # )
-            # _match = _ptrn_splt.match(_read_text)
-            # if _match:
-            #    _head_list: list[str] = str(_match.group(1)).splitlines()
-            #    _foot_list: list[str] = str(_match.group(2)).splitlines()
-            _fsys_type: str = (
-                "fuse.vmhgfs-fuse" if shutil.which("vmhgfs-fuse") else "vmhgfs"
-            )
-            _fmat_parm: str = "{:<27} {:<35} {:<7} {:<27} {:<7} {}"
-            _fmat_list: list[str] = [
-                _fmat_parm.format(
-                    "# <file system>",
-                    "<mount point>",
-                    "<type>",
-                    "<options>",
-                    "<dump>",
-                    "<pass>",
-                ),
-                _fmat_parm.format(
-                    ".host:/",
-                    str(_data.hgfs_path),
-                    _fsys_type,
-                    "allow_other,defaults",
-                    "0",
-                    "0",
-                ),
-            ]
-            _ptrn_hold: Pattern = re.compile(r"#\s*<file\s+system>")
-            _ptrn_foot: Pattern = re.compile(r"^#*/srv")
-            for _read_line in _read_text.splitlines():
-                if not _hold_bool and _ptrn_hold.match(_read_line):
-                    _hold_bool = True
-                    _hold_list.append(_read_line)
-                    continue
-                if not _flag_bool and _ptrn_foot.match(_read_line):
-                    _flag_bool = True
-                if not _flag_bool:
-                    if _hold_list:
-                        _head_list += _hold_list
-                        _hold_list = []
-                        _hold_bool = False
-                    _head_list.append(_read_line)
-                else:
-                    if _hold_list:
-                        _foot_list += _hold_list
-                        _hold_list = []
-                        _hold_bool = False
-                    _foot_list.append(_read_line)
-
-            print("*" * 80)
-            print(_read_text)
-            print("*" * 80)
-            print("\n".join(_head_list))
-            print("*" * 80)
-            print("\n".join(_hold_list))
-            print("*" * 80)
-            print("\n".join(_foot_list))
-            print("*" * 80)
-            print("\n".join(_head_list))
-            print("\n".join(_fmat_list))
-            print("\n".join(_foot_list))
+        message_info(_caller, f"{'info':<10}:create symbolic link", omit=True)
+        _info_dirs: InfoSrvDir = InfoSrvDir(info_syst)
+        for _line in _info_dirs.data.slnk:
+            _srcs_path: Path = Path(_line["tget"])
+            _link_path: Path = addpath(base=_tget_path, path=Path(_line["link"]))
+            if _line["link"].endswith("/"):
+                _link_path: Path = addpath(
+                    base=_tget_path, path=Path(f"{_line['link']}/{_srcs_path.name}")
+                )
+            _link_path.parent.mkdir(parents=True, exist_ok=True)
+            if not _link_path.exists():
+                message_info(_caller, f"{'info':<10}:{_link_path}", omit=True)
+                _link_path.symlink_to(
+                    target=_srcs_path, target_is_directory=bool(_srcs_path.is_dir())
+                )
+                if not _link_path.exists():
+                    message_info(_caller, f"{'info':<10}:{_link_path}", omit=True)
+                    fwrite(dest_path=_link_path, data="", text=True, backup=False)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
 

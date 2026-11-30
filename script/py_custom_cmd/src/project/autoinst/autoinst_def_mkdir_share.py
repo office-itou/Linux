@@ -202,64 +202,64 @@ class InfoSrvDir:
         ]
         # ---------------------------------------------------------------------
         self.data.slnk = [
-            {"tget": f"{_data.conf_path}", "dest": f"{_data.html_path}/"},
-            {"tget": f"{_data.imgs_path}", "dest": f"{_data.html_path}/"},
-            {"tget": f"{_data.isos_path}", "dest": f"{_data.html_path}/"},
-            {"tget": f"{_data.load_path}", "dest": f"{_data.html_path}/"},
-            {"tget": f"{_data.rmak_path}", "dest": f"{_data.html_path}/"},
-            {"tget": f"{_data.tftp_path}", "dest": f"{_data.html_path}/"},
-            {"tget": f"{_data.conf_path}", "dest": f"{_data.tftp_path}/exports/"},
-            {"tget": f"{_data.imgs_path}", "dest": f"{_data.tftp_path}/exports/"},
-            {"tget": f"{_data.isos_path}", "dest": f"{_data.tftp_path}/exports/"},
-            {"tget": f"{_data.load_path}", "dest": f"{_data.tftp_path}/exports/"},
-            {"tget": f"{_data.rmak_path}", "dest": f"{_data.tftp_path}/exports/"},
+            {"tget": f"{_data.conf_path}", "link": f"{_data.html_path}/"},
+            {"tget": f"{_data.imgs_path}", "link": f"{_data.html_path}/"},
+            {"tget": f"{_data.isos_path}", "link": f"{_data.html_path}/"},
+            {"tget": f"{_data.load_path}", "link": f"{_data.html_path}/"},
+            {"tget": f"{_data.rmak_path}", "link": f"{_data.html_path}/"},
+            {"tget": f"{_data.tftp_path}", "link": f"{_data.html_path}/"},
+            {"tget": f"{_data.conf_path}", "link": f"{_data.tftp_path}/exports/"},
+            {"tget": f"{_data.imgs_path}", "link": f"{_data.tftp_path}/exports/"},
+            {"tget": f"{_data.isos_path}", "link": f"{_data.tftp_path}/exports/"},
+            {"tget": f"{_data.load_path}", "link": f"{_data.tftp_path}/exports/"},
+            {"tget": f"{_data.rmak_path}", "link": f"{_data.tftp_path}/exports/"},
             {
                 "tget": f"../exports/{_data.conf_path.name}",
-                "dest": f"{_data.tftp_path}/menu-bios/",
+                "link": f"{_data.tftp_path}/menu-bios/",
             },
             {
                 "tget": f"../exports/{_data.imgs_path.name}",
-                "dest": f"{_data.tftp_path}/menu-bios/",
+                "link": f"{_data.tftp_path}/menu-bios/",
             },
             {
                 "tget": f"../exports/{_data.isos_path.name}",
-                "dest": f"{_data.tftp_path}/menu-bios/",
+                "link": f"{_data.tftp_path}/menu-bios/",
             },
             {
                 "tget": f"../exports/{_data.load_path.name}",
-                "dest": f"{_data.tftp_path}/menu-bios/",
+                "link": f"{_data.tftp_path}/menu-bios/",
             },
             {
                 "tget": f"../exports/{_data.rmak_path.name}",
-                "dest": f"{_data.tftp_path}/menu-bios/",
+                "link": f"{_data.tftp_path}/menu-bios/",
             },
             {
                 "tget": r"../syslinux.cfg",
-                "dest": f"{_data.tftp_path}/menu-bios/pxelinux.cfg/default",
+                "link": f"{_data.tftp_path}/menu-bios/pxelinux.cfg/default",
             },
             {
                 "tget": f"../exports/{_data.conf_path.name}",
-                "dest": f"{_data.tftp_path}/menu-efi64/",
+                "link": f"{_data.tftp_path}/menu-efi64/",
             },
             {
                 "tget": f"../exports/{_data.imgs_path.name}",
-                "dest": f"{_data.tftp_path}/menu-efi64/",
+                "link": f"{_data.tftp_path}/menu-efi64/",
             },
             {
                 "tget": f"../exports/{_data.isos_path.name}",
-                "dest": f"{_data.tftp_path}/menu-efi64/",
+                "link": f"{_data.tftp_path}/menu-efi64/",
             },
             {
                 "tget": f"../exports/{_data.load_path.name}",
-                "dest": f"{_data.tftp_path}/menu-efi64/",
+                "link": f"{_data.tftp_path}/menu-efi64/",
             },
             {
                 "tget": f"../exports/{_data.rmak_path.name}",
-                "dest": f"{_data.tftp_path}/menu-efi64/",
+                "link": f"{_data.tftp_path}/menu-efi64/",
             },
             {
                 "tget": r"../syslinux.cfg",
-                "dest": f"{_data.tftp_path}/menu-efi64/pxelinux.cfg/default",
+                "link": f"{_data.tftp_path}/menu-efi64/pxelinux.cfg/default",
             },
         ]
         # ---------------------------------------------------------------------
