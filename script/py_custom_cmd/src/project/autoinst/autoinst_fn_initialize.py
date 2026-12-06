@@ -10,12 +10,10 @@ from common.utils import (
     message_info,
 )
 
-
 # --- import module -----------------------------------------------------------
-# ruff: isort: off
 from autoinst_fn_common_cfg import InfoConfiguration
 from autoinst_fn_sysinfo import InfoSystem
-# ruff: isort: on
+
 
 # --- class and function ------------------------------------------------------
 # --- initialize --------------------------------------------------------------

@@ -1,5 +1,4 @@
 # --- python library ----------------------------------------------------------
-from ipaddress import IPv4Interface, IPv6Interface
 from pathlib import Path
 from subprocess import CompletedProcess
 
@@ -18,13 +17,11 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_setup_network import (
-    get_range_ipv4,
-    get_range_ipv6,
-    get_range_link,
-)
-
-from autoinst_fn_file_backup import file_backup, file_origin
+from autoinst_fn_file_backup import file_backup
+from autoinst_fn_file_backup import file_origin
+from autoinst_fn_setup_network import get_range_ipv4
+from autoinst_fn_setup_network import get_range_ipv6
+from autoinst_fn_setup_network import get_range_link
 
 
 # --- class and function ------------------------------------------------------

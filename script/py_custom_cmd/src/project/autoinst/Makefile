@@ -73,8 +73,10 @@ SRC_DIR      = /srv/user/private/src/git/linux/script/py_custom_cmd/src
 LIBS_DIR     = $(SRC_DIR)/common
 UTILS_DIR    = $(LIBS_DIR)/utils
 SHARED_DIR   = $(LIBS_DIR)/shared
+PROJECT_DIR  = $(SRC_DIR)/project
+IMPORT_DIR   = $(PROJECT_DIR)/autoinst
 CURRENT_DIR  = $(CURDIR)
-LIB_DIRS     = --paths $(CURRENT_DIR)
+LIB_DIRS     = --paths $(CURRENT_DIR):$(SHARED_DIR):$(SHARED_DIR):$(IMPORT_DIR)
 
 .PHONY: help install run build clean ruff-init path-init gen-make $(TARGET_EXES)
 
@@ -109,7 +111,6 @@ autoinst_cmd_early                       :   IMPORT_PKGS     = \
                                                 --hidden-import="autoinst_fn_initialize" \
                                                 --hidden-import="autoinst_fn_setup_wireplumber" \
                                                 --hidden-import="autoinst_fn_sysinfo" \
-                                                --hidden-import="common.shared.my_common_cfg" \
                                                 --hidden-import="common.shared.my_func_init_comp" \
                                                 --hidden-import="common.utils.my_argument" \
                                                 --hidden-import="common.utils.my_cat" \
@@ -124,7 +125,6 @@ autoinst_cmd_early                       :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_hypervisor" \
                                                 --hidden-import="common.utils.my_infonet" \
                                                 --hidden-import="common.utils.my_language" \
-                                                --hidden-import="common.utils.my_markdown" \
                                                 --hidden-import="common.utils.my_mem_usage" \
                                                 --hidden-import="common.utils.my_message" \
                                                 --hidden-import="common.utils.my_path" \
@@ -134,7 +134,7 @@ autoinst_cmd_early                       :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_time"
 autoinst_cmd_early                       :   ADD_DATA_FILE   = \
                                                 --add-data="common.cfg:."
-autoinst_cmd_early                       :   BUILD_WINTYPE   = CFG_CUI
+autoinst_cmd_early                       :   BUILD_WINTYPE   = $(CFG_CUI)
 autoinst_cmd_early                       :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
 
 # --- autoinst_cmd_late.py (CUI Mode) --------------------------------------
@@ -168,6 +168,7 @@ autoinst_cmd_late                        :   IMPORT_PKGS     = \
                                                 --hidden-import="autoinst_fn_setup_nbd" \
                                                 --hidden-import="autoinst_fn_setup_netman" \
                                                 --hidden-import="autoinst_fn_setup_netplan" \
+                                                --hidden-import="autoinst_fn_setup_network" \
                                                 --hidden-import="autoinst_fn_setup_nfs" \
                                                 --hidden-import="autoinst_fn_setup_resolv" \
                                                 --hidden-import="autoinst_fn_setup_samba" \
@@ -185,7 +186,6 @@ autoinst_cmd_late                        :   IMPORT_PKGS     = \
                                                 --hidden-import="autoinst_fn_setup_vmware" \
                                                 --hidden-import="autoinst_fn_setup_wireplumber" \
                                                 --hidden-import="autoinst_fn_sysinfo" \
-                                                --hidden-import="common.shared.my_common_cfg" \
                                                 --hidden-import="common.shared.my_func_init_comp" \
                                                 --hidden-import="common.utils.my_argument" \
                                                 --hidden-import="common.utils.my_cat" \
@@ -199,7 +199,6 @@ autoinst_cmd_late                        :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_hypervisor" \
                                                 --hidden-import="common.utils.my_infonet" \
                                                 --hidden-import="common.utils.my_language" \
-                                                --hidden-import="common.utils.my_markdown" \
                                                 --hidden-import="common.utils.my_mem_usage" \
                                                 --hidden-import="common.utils.my_message" \
                                                 --hidden-import="common.utils.my_path" \
@@ -209,7 +208,7 @@ autoinst_cmd_late                        :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_time"
 autoinst_cmd_late                        :   ADD_DATA_FILE   = \
                                                 --add-data="common.cfg:."
-autoinst_cmd_late                        :   BUILD_WINTYPE   = CFG_CUI
+autoinst_cmd_late                        :   BUILD_WINTYPE   = $(CFG_CUI)
 autoinst_cmd_late                        :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
 
 # --- autoinst_cmd_part.py (CUI Mode) --------------------------------------
@@ -219,7 +218,6 @@ autoinst_cmd_part                        :   IMPORT_PKGS     = \
                                                 --hidden-import="autoinst_fn_common_cfg" \
                                                 --hidden-import="autoinst_fn_initialize" \
                                                 --hidden-import="autoinst_fn_sysinfo" \
-                                                --hidden-import="common.shared.my_common_cfg" \
                                                 --hidden-import="common.shared.my_func_init_comp" \
                                                 --hidden-import="common.utils.my_argument" \
                                                 --hidden-import="common.utils.my_cmdline" \
@@ -232,7 +230,6 @@ autoinst_cmd_part                        :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_hypervisor" \
                                                 --hidden-import="common.utils.my_infonet" \
                                                 --hidden-import="common.utils.my_language" \
-                                                --hidden-import="common.utils.my_markdown" \
                                                 --hidden-import="common.utils.my_mem_usage" \
                                                 --hidden-import="common.utils.my_message" \
                                                 --hidden-import="common.utils.my_path" \
@@ -241,7 +238,7 @@ autoinst_cmd_part                        :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_time"
 autoinst_cmd_part                        :   ADD_DATA_FILE   = \
                                                 --add-data="common.cfg:."
-autoinst_cmd_part                        :   BUILD_WINTYPE   = CFG_CUI
+autoinst_cmd_part                        :   BUILD_WINTYPE   = $(CFG_CUI)
 autoinst_cmd_part                        :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
 
 # --- autoinst_cmd_run.py (CUI Mode) --------------------------------------
@@ -251,7 +248,6 @@ autoinst_cmd_run                         :   IMPORT_PKGS     = \
                                                 --hidden-import="autoinst_fn_common_cfg" \
                                                 --hidden-import="autoinst_fn_initialize" \
                                                 --hidden-import="autoinst_fn_sysinfo" \
-                                                --hidden-import="common.shared.my_common_cfg" \
                                                 --hidden-import="common.shared.my_func_init_comp" \
                                                 --hidden-import="common.utils.my_argument" \
                                                 --hidden-import="common.utils.my_cmdline" \
@@ -264,7 +260,6 @@ autoinst_cmd_run                         :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_hypervisor" \
                                                 --hidden-import="common.utils.my_infonet" \
                                                 --hidden-import="common.utils.my_language" \
-                                                --hidden-import="common.utils.my_markdown" \
                                                 --hidden-import="common.utils.my_mem_usage" \
                                                 --hidden-import="common.utils.my_message" \
                                                 --hidden-import="common.utils.my_path" \
@@ -273,7 +268,7 @@ autoinst_cmd_run                         :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_time"
 autoinst_cmd_run                         :   ADD_DATA_FILE   = \
                                                 --add-data="common.cfg:."
-autoinst_cmd_run                         :   BUILD_WINTYPE   = CFG_CUI
+autoinst_cmd_run                         :   BUILD_WINTYPE   = $(CFG_CUI)
 autoinst_cmd_run                         :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
 
 
@@ -283,7 +278,7 @@ autoinst_cmd_run                         :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
 $(TARGET_EXES): %: %.py
 	@mkdir -p $(TMP_WORK_DIR)
 	@echo "🚀 ビルド中: $< -> dist/$@ (個別最適化モード)"
-	$(PYINSTALLER) $(BUILD_ONETYPE) $($(BUILD_WINTYPE)) $(LIB_DIRS) $(IMPORT_PKGS) $(EXCLUDE_PKGS) $(ADD_DATA_FILE) $(WORK_PATH) --name=$@ $<
+	$(PYINSTALLER) $(BUILD_ONETYPE) $(BUILD_WINTYPE) $(LIB_DIRS) $(IMPORT_PKGS) $(EXCLUDE_PKGS) $(ADD_DATA_FILE) $(WORK_PATH) --name=$@ $<
 	@if [ -d $(TMP_WORK_DIR) ]; then rm -rf $(TMP_WORK_DIR); fi
 	@echo "--------------------------------------------------"
 	@echo "ビルド成功！ 'dist/$*' が生成されました。"
@@ -319,3 +314,4 @@ path-init:
 	@echo "$(LIBS_DIR)" >> $(PTH_FILE)
 	@echo "$(UTILS_DIR)" >> $(PTH_FILE)
 	@echo "$(SHARED_DIR)" >> $(PTH_FILE)
+	@echo "$(PROJECT_DIR)" >> $(PTH_FILE)

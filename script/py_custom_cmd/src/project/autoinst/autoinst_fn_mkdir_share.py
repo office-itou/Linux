@@ -200,7 +200,7 @@ def mkdir_share_create_index_html(info_dirs):
         _indx_path: Path = addpath(base=_tget_path, path=_data.html_path) / "index.html"
         fwrite(
             dest_path=_indx_path,
-            data=f'"Hello, world!" from {_data.nics_fqdn}' + "\n",
+            data=f'"Hello, world!" from {_data.nics_tget.fqdn}' + "\n",
             text=True,
             backup=False,
         )

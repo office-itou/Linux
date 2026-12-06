@@ -20,11 +20,6 @@ from common.utils import (
 from autoinst_fn_initialize import initialize
 
 
-#from .autoinst import (
-#    initialize,
-#)
-
-
 # --- class and function ------------------------------------------------------
 # --- initialize --------------------------------------------------------------
 # --- main --------------------------------------------------------------------
@@ -54,7 +49,7 @@ if __name__ == "__main__":
     _caller = get_caller_name()
     try:
         proc_init(
-            description="autoinst late command",
+            description="autoinst run command",
             list_args=[],
             caller=_caller,
             is_gui=False,

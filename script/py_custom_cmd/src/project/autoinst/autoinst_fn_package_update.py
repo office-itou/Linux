@@ -23,7 +23,7 @@ from autoinst_fn_file_backup import file_backup, file_origin
 def package_update(info_syst) -> None:
     _caller = get_caller_name()
     # --- check network -------------------------------------------------------
-    if not info_syst.data.nics_stat:
+    if not info_syst.data.nics_info:
         message_warn(_caller, f"{'skip':<10}:network is down", omit=True)
         return
     # --- check command -------------------------------------------------------

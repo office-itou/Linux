@@ -78,7 +78,7 @@ def setup_netman(info_syst) -> None:
             elif _result.stdout:
                 fwrite(
                     dest_path=_conf_path,
-                    data=_result.stdout,
+                    data="\n".join(_result.stdout.splitlines()),
                     text=True,
                     backup=False,
                 )
@@ -158,7 +158,9 @@ def setup_netman(info_syst) -> None:
                 print(_result.stderr)
                 message_alert(_caller, f"{'failed':<10}:{_shel_comd}", omit=True)
             _writ_text: str = str(
-                _result.stdout.splitlines() if _result.returncode == 0 else ""
+                "\n".join(_result.stdout.splitlines())
+                if _result.returncode == 0
+                else ""
             )
             fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
             shutil.chown(path=_conf_path, user="root", group="root")

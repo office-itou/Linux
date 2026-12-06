@@ -17,7 +17,8 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup, file_origin
+from autoinst_fn_file_backup import file_backup
+from autoinst_fn_file_backup import file_origin
 
 
 # --- class and function ------------------------------------------------------

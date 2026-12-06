@@ -9,6 +9,7 @@ import shutil
 import traceback
 from datetime import datetime
 from pathlib import Path
+from re import Pattern
 from typing import Any
 
 
@@ -16,20 +17,22 @@ from typing import Any
 # ruff: isort: off
 # ruff: isort: on
 # =============================================================================
-prj_top_dir_path = Path(
+prj_top_dir_path: Path = Path(
     "/srv/user/private/src/git/linux/script/py_custom_cmd"
 ).resolve()
-bin_dir_path = prj_top_dir_path / "bin"
-doc_dir_path = prj_top_dir_path / "doc"
-src_dir_path = prj_top_dir_path / "src"
-lib_dir_path = src_dir_path / "common"
-# 固定パスの定義
-utils_dir_path = lib_dir_path / "utils"
-shared_dir_path = lib_dir_path / "shared"
-import_fast = ["check_root"]
-import_pkgs = ["infosystem", "gui_log_windows"]
-file_pattern = re.compile(r"^[^_][a-z_]+.py")
-func_pattern = re.compile(
+bin_dir_path: Path = prj_top_dir_path / "bin"
+doc_dir_path: Path = prj_top_dir_path / "doc"
+src_dir_path: Path = prj_top_dir_path / "src"
+lib_dir_path: Path = src_dir_path / "common"
+prj_dir_path: Path = src_dir_path / "project"
+utils_dir_path: Path = lib_dir_path / "utils"
+shared_dir_path: Path = lib_dir_path / "shared"
+
+import_fast: list[str] = ["check_root"]
+import_pkgs: list[str] = ["infosystem", "gui_log_windows"]
+
+file_pattern: Pattern = re.compile(r"^[^_][a-z_]+.py")
+func_pattern: Pattern = re.compile(
     r"^(?:async\s+def|def)\s+([^_][a-zA-Z_][a-zA-Z0-9_]*)"
     r"|"
     r"^(?:class)\s+([^_][a-zA-Z_][a-zA-Z0-9_]*)",
@@ -61,7 +64,7 @@ def get_data(target_dir: Path) -> list[dict[str, Any]]:
                     match = pkgs_pattern.search(_line)
                     if match:
                         _func = match.group(1)
-                if _func and _func not in ("main", "initialize"):
+                if _func and _func not in ("main"):  # , "initialize"):
                     _dict_data = {
                         "path": _target_path,
                         "function": _func,
@@ -152,11 +155,14 @@ def generate_data(target_dir: Path, list_datas: list[dict[str, Any]]) -> list[st
         list_texts.append("")
         # -----------------------------------------------------------------
         list_texts.append("def __getattr__(name):")
-        list_texts.append("    if name in _MODULE_MAP:")
+        list_texts.append("    try:")
+        list_texts.append("        if name in _MODULE_MAP:")
         list_texts.append(
             "        module = importlib.import_module(_MODULE_MAP[name], __name__)"
         )
-        list_texts.append("        return getattr(module, name)")
+        list_texts.append("            return getattr(module, name)")
+        list_texts.append("    except (OSError, Exception) as e:  # noqa: BLE001")
+        list_texts.append("        pass")
         list_texts.append(
             '    raise AttributeError(f"module {__name__} has no attribute {name}")'
         )
@@ -218,10 +224,10 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     # 引数からproject_dirパスを生成
-    project_dir = Path(args.project_dir).resolve()
+    project_dir: Path = Path(args.project_dir).resolve()
     try:
-        pattern_str = rf"^({'|'.join(import_pkgs)})[ ]*=.+$"
-        pkgs_pattern = re.compile(pattern_str)
+        pattern_str: str = rf"^({'|'.join(import_pkgs)})[ ]*=.+$"
+        pkgs_pattern: Pattern = re.compile(pattern_str)
         # 1. 共通ライブラリ(utils, shared)の実行
         print("--- Step 1: Processing Common Libraries ---")
         for common_dir in (utils_dir_path, shared_dir_path):

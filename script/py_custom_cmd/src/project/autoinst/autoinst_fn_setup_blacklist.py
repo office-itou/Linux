@@ -9,8 +9,6 @@ from common.utils import (
 
 
 # --- import module -----------------------------------------------------------
-
-
 # --- class and function ------------------------------------------------------
 @debug_logger
 def setup_blacklist(info_syst) -> None:

@@ -284,7 +284,7 @@ class InfoSrvDir:
                 "ifconf --configurator ipv6 ||\n"
                 "\n"
                 "# --- Set the IP address of the PXE boot server -------------------------------\n"  # noqa: E501
-                f"isset ${66} && set srvraddr ${66} || set srvraddr ${_data.nics_ipv4}\n"  # noqa: E501
+                f"isset ${66} && set srvraddr ${66} || set srvraddr {_data.nics_tget.ipv4.addr}\n"  # noqa: E501
                 "\n"
                 "# --- Set the parameters. -----------------------------------------------------\n"  # noqa: E501
                 "set srvrhttp http://${srvraddr}\n"

@@ -338,7 +338,8 @@ class InfoNetworkIF:
 @debug_logger
 # def find_nic(base_path: Path = Path("/sys/devices")) -> str | None:
 #    for _find_path in base_path.rglob("**/net/*"):
-def find_nic(base_path: Path = Path("/sys/class/net")) -> str | None:
+def find_nic(base_path: Path = Path("/sys/class/net")) -> list[str] | None:
+    _nics_list: list[str] = []
     for _find_path in base_path.glob("*"):
         _real_path = _find_path.resolve()
         _file_path = _real_path / "operstate"
@@ -355,8 +356,8 @@ def find_nic(base_path: Path = Path("/sys/class/net")) -> str | None:
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
         elif _result.stdout:
-            return _real_path.name
-    return None
+            _nics_list.append(_real_path.name)
+    return _nics_list
 
 
 @debug_logger

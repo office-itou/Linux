@@ -31,7 +31,7 @@ def message_out(
     _mesg_text = message.rstrip("\n")
     _mesg_text = (
         _mesg_text
-        if not omit or infosystem.debug or infosystem.columns 
+        if not omit or infosystem.debug or not infosystem.terminal 
         else omit_middle(f"{_mesg_text}", _columns - (_colsize + colsize_mode + 2))
     )
     eprint(

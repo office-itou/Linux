@@ -7,9 +7,6 @@ from datetime import datetime
 from pathlib import Path
 
 # --- my library --------------------------------------------------------------
-from common.shared import (
-    InfoConfiguration,
-)
 from common.utils import (
     InfoNetworkIF,
     addpath,
@@ -32,6 +29,7 @@ from common.utils import (
 
 # --- import module -----------------------------------------------------------
 from autoinst_def_sysinfo import SystemData
+from autoinst_fn_common_cfg import InfoConfiguration
 
 
 # --- class and function ------------------------------------------------------
@@ -111,20 +109,28 @@ class InfoSystem:
     def _get_target_nics_info(self) -> None:
         _caller = get_caller_name()
         # --- network: nic configuration settings -----------------------------
-        _nwrk_devs = self.data.nwrk_devs
-        info_ntwk = InfoNetworkIF(nic_name=_nwrk_devs)
-        self.data.nics_path = info_ntwk.data.path  # path
-        self.data.nics_name = info_ntwk.data.name  # nic if name
-        self.data.nics_madr = info_ntwk.data.madr  # "   if mac
-        self.data.nics_gway = info_ntwk.data.gway  # "   gateway
-        self.data.nics_nsvr = info_ntwk.data.nsvr  # "   nameserver
-        self.data.nics_fqdn = info_ntwk.data.fqdn  # hostname fqdn
-        self.data.nics_host = info_ntwk.data.host  # hostname
-        self.data.nics_wgrp = info_ntwk.data.wgrp  # domain
-        self.data.nics_stat = info_ntwk.data.stat  # nic if status
-        self.data.nics_ipv4 = info_ntwk.data.ipv4  # ipv4 address information
-        self.data.nics_ipv6 = info_ntwk.data.ipv6  # ipv6 address information
-        self.data.nics_link = info_ntwk.data.link  # link address information
+        _base_path: Path = addpath(
+            base=self.data.tget_path, path=Path("/sys/class/net")
+        )
+        self.data.nics_info = []
+        _nics_list: list[str] = sorted(find_nic(base_path=_base_path))
+        for _nics_name in _nics_list:
+            _info_ntwk = InfoNetworkIF(nic_name=_nics_name)
+            self.data.nics_info.append(_info_ntwk.data)
+        # _nwrk_devs = self.data.nwrk_devs
+        # info_ntwk = InfoNetworkIF(nic_name=_nwrk_devs)
+        # self.data.nics_path = info_ntwk.data.path  # path
+        # self.data.nics_name = info_ntwk.data.name  # nic if name
+        # self.data.nics_madr = info_ntwk.data.madr  # "   if mac
+        # self.data.nics_gway = info_ntwk.data.gway  # "   gateway
+        # self.data.nics_nsvr = info_ntwk.data.nsvr  # "   nameserver
+        # self.data.nics_fqdn = info_ntwk.data.fqdn  # hostname fqdn
+        # self.data.nics_host = info_ntwk.data.host  # hostname
+        # self.data.nics_wgrp = info_ntwk.data.wgrp  # domain
+        # self.data.nics_stat = info_ntwk.data.stat  # nic if status
+        # self.data.nics_ipv4 = info_ntwk.data.ipv4  # ipv4 address information
+        # self.data.nics_ipv6 = info_ntwk.data.ipv6  # ipv6 address information
+        # self.data.nics_link = info_ntwk.data.link  # link address information
 
     def _get_target_ntwk_info(self) -> None:
         _caller = get_caller_name()
@@ -377,57 +383,24 @@ class InfoSystem:
             else Path(self.data.seed_urls)
         )
         # --- network: nic for active -----------------------------------------
-        _base_path: Path = addpath(
-            base=self.data.tget_path, path=Path("/sys/class/net")
-        )
-        self.data.nics_name = find_nic(base_path=_base_path)
-        self.data.nics_path = _base_path / self.data.nics_name
-        self.data.nics_madr = ""
-        if self.data.nics_name:
-            _nics_info: InfoNetworkIF = InfoNetworkIF(self.data.nics_name)
-            self.data.nics_madr = _nics_info.data.madr
-            self.data.nics_gway = _nics_info.data.gway
-            self.data.nics_nsvr = _nics_info.data.nsvr
-            self.data.nics_fqdn = _nics_info.data.fqdn
-            self.data.nics_host = _nics_info.data.host
-            self.data.nics_wgrp = _nics_info.data.wgrp
-            self.data.nics_stat = _nics_info.data.stat
-            self.data.nics_ipv4.auto = _nics_info.data.ipv4.auto
-            self.data.nics_ipv4.addr = _nics_info.data.ipv4.addr
-            self.data.nics_ipv4.prfx = _nics_info.data.ipv4.prfx
-            self.data.nics_ipv4.cidr = _nics_info.data.ipv4.cidr
-            self.data.nics_ipv4.mask = _nics_info.data.ipv4.mask
-            self.data.nics_ipv4.fadr = _nics_info.data.ipv4.fadr
-            self.data.nics_ipv4.uadr = _nics_info.data.ipv4.uadr
-            self.data.nics_ipv4.ladr = _nics_info.data.ipv4.ladr
-            self.data.nics_ipv4.radr = _nics_info.data.ipv4.radr
-            self.data.nics_ipv6.auto = _nics_info.data.ipv6.auto
-            self.data.nics_ipv6.addr = _nics_info.data.ipv6.addr
-            self.data.nics_ipv6.prfx = _nics_info.data.ipv6.prfx
-            self.data.nics_ipv6.cidr = _nics_info.data.ipv6.cidr
-            self.data.nics_ipv6.mask = _nics_info.data.ipv6.mask
-            self.data.nics_ipv6.fadr = _nics_info.data.ipv6.fadr
-            self.data.nics_ipv6.uadr = _nics_info.data.ipv6.uadr
-            self.data.nics_ipv6.ladr = _nics_info.data.ipv6.ladr
-            self.data.nics_ipv6.radr = _nics_info.data.ipv6.radr
-            self.data.nics_link.auto = _nics_info.data.link.auto
-            self.data.nics_link.addr = _nics_info.data.link.addr
-            self.data.nics_link.prfx = _nics_info.data.link.prfx
-            self.data.nics_link.cidr = _nics_info.data.link.cidr
-            self.data.nics_link.mask = _nics_info.data.link.mask
-            self.data.nics_link.fadr = _nics_info.data.link.fadr
-            self.data.nics_link.uadr = _nics_info.data.link.uadr
-            self.data.nics_link.ladr = _nics_info.data.link.ladr
-            self.data.nics_link.radr = _nics_info.data.link.radr
+        #_base_path: Path = addpath(
+        #    base=self.data.tget_path, path=Path("/sys/class/net")
+        #)
+        #self.data.nics_info = []
+        #_nics_list: list[str] = sorted(find_nic(base_path=_base_path))
+        #for _nics_name in _nics_list:
+        #    self.data.nics_info.append(InfoNetworkIF(_nics_name))
         # --- network: nic for target -----------------------------------------
         if not self.data.nwrk_devs:
             _base_path: Path = addpath(
                 base=self.data.tget_path, path=Path("/sys/class/net")
             )
-            self.data.nwrk_devs = find_nic(base_path=_base_path)
+            _nics_list: list[str] = sorted(find_nic(base_path=_base_path))
+            self.data.nwrk_devs = _nics_list[0]
             self.data.nwrk_madr = ""
         _nics_info: InfoNetworkIF = InfoNetworkIF(self.data.nwrk_devs)
         self.data.nwrk_madr = _nics_info.data.madr
+        self.data.nics_tget = _nics_info.data
         # --- network: ipv4 ---------------------------------------------------
         if "/" in str(self.data.ipv4_addr):
             self.data.ipv4_cidr = self.data.ipv4_addr

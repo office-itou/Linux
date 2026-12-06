@@ -237,10 +237,10 @@ def generate_target_block(
             lines.append(f"{'':<48}{df} \\")
         lines.append(f"{'':<48}{data_files[-1]}")
     if is_gui:
-        lines.append(f"{target_name:<40} :   BUILD_WINTYPE   = CFG_GUI")
+        lines.append(f"{target_name:<40} :   BUILD_WINTYPE   = $(CFG_GUI)")
         lines.append(f"{target_name:<40} :   EXCLUDE_PKGS    = $(EXCLUDE_GUI)")
     else:
-        lines.append(f"{target_name:<40} :   BUILD_WINTYPE   = CFG_CUI")
+        lines.append(f"{target_name:<40} :   BUILD_WINTYPE   = $(CFG_CUI)")
         lines.append(f"{target_name:<40} :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)")
 
     lines.append("")

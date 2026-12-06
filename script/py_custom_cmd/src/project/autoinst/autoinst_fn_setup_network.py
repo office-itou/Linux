@@ -18,8 +18,8 @@ def get_range_ipv4(info_syst) -> str | None:
     try:
         if _data.ipv4_cidr:
             _interface_ipv4 = IPv4Interface(_data.ipv4_cidr)
-        elif _data.nics_ipv4.cidr:
-            _interface_ipv4 = IPv4Interface(_data.nics_ipv4.cidr)
+        elif _data.nics_tget.ipv4.cidr:
+            _interface_ipv4 = IPv4Interface(_data.nics_tget.ipv4.cidr)
         else:
             _interface_ipv4 = None
         _ipv4_rang: str = (
@@ -40,8 +40,8 @@ def get_range_ipv6(info_syst, ipv6raw: bool = True) -> str | None:
     try:
         if _data.ipv6_cidr:
             _interface_ipv6 = IPv6Interface(_data.ipv6_cidr)
-        elif _data.nics_ipv6.cidr:
-            _interface_ipv6 = IPv6Interface(_data.nics_ipv6.cidr)
+        elif _data.nics_tget.ipv6.cidr:
+            _interface_ipv6 = IPv6Interface(_data.nics_tget.ipv6.cidr)
         else:
             _interface_ipv6 = None
         if ipv6raw:
@@ -69,8 +69,8 @@ def get_range_link(info_syst, ipv6raw: bool = True) -> str | None:
     try:
         if _data.link_cidr:
             _interface_link = IPv6Interface(_data.link_cidr)
-        elif _data.nics_link.cidr:
-            _interface_link = IPv6Interface(_data.nics_link.cidr)
+        elif _data.nics_tget.link.cidr:
+            _interface_link = IPv6Interface(_data.nics_tget.link.cidr)
         else:
             _interface_link = None
         if ipv6raw:

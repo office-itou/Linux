@@ -14,6 +14,8 @@ from common.utils import (
     infosystem,
 )
 
+# --- import module -----------------------------------------------------------
+from autoinst_fn_initialize import initialize
 from autoinst_fn_mkdir_share import mkdir_share
 from autoinst_fn_package_install import package_install
 from autoinst_fn_package_update import package_update
@@ -51,51 +53,6 @@ from autoinst_fn_setup_tcp_wrapper import setup_tcp_wrapper
 from autoinst_fn_setup_timesyncd import setup_timesyncd
 from autoinst_fn_setup_vmware import setup_vmware
 from autoinst_fn_setup_wireplumber import setup_wireplumber
-
-# --- import module -----------------------------------------------------------
-from autoinst_fn_initialize import initialize
-
-
-# from .autoinst import (
-#    initialize,
-#    mkdir_share,
-#    package_install,
-#    package_update,
-#    setup_apache,
-#    setup_apparmor,
-#    setup_blacklist,
-#    setup_chronyd,
-#    setup_clamav,
-#    setup_connman,
-#    setup_dconf,
-#    setup_desktop,
-#    setup_dnsmasq,
-#    setup_firewalld,
-#    setup_grub_menu,
-#    setup_hostname,
-#    setup_hosts,
-#    setup_input_method,
-#    setup_ipfilter,
-#    setup_locale,
-#    setup_module_ipxe,
-#    setup_nbd,
-#    setup_netman,
-#    setup_netplan,
-#    setup_nfs,
-#    setup_resolv,
-#    setup_samba,
-#    setup_selinux,
-#    setup_service,
-#    setup_skel_copy,
-#    setup_skel_im,
-#    setup_skel_user,
-#    setup_ssh,
-#    setup_sudo,
-#    setup_tcp_wrapper,
-#    setup_timesyncd,
-#    setup_vmware,
-#    setup_wireplumber,
-# )
 
 
 # --- class and function ------------------------------------------------------

@@ -73,8 +73,10 @@ SRC_DIR      = /srv/user/private/src/git/linux/script/py_custom_cmd/src
 LIBS_DIR     = $(SRC_DIR)/common
 UTILS_DIR    = $(LIBS_DIR)/utils
 SHARED_DIR   = $(LIBS_DIR)/shared
+PROJECT_DIR  = $(SRC_DIR)/project
+IMPORT_DIR   = $(PROJECT_DIR)/autoinst
 CURRENT_DIR  = $(CURDIR)
-LIB_DIRS     = --paths $(CURRENT_DIR)
+LIB_DIRS     = --paths $(CURRENT_DIR):$(SHARED_DIR):$(SHARED_DIR):$(IMPORT_DIR)
 
 .PHONY: help install run build clean ruff-init path-init gen-make $(TARGET_EXES)
 
@@ -107,7 +109,7 @@ build: $(TARGET_EXES)
 $(TARGET_EXES): %: %.py
 	@mkdir -p $(TMP_WORK_DIR)
 	@echo "🚀 ビルド中: $< -> dist/$@ (個別最適化モード)"
-	$(PYINSTALLER) $(BUILD_ONETYPE) $($(BUILD_WINTYPE)) $(LIB_DIRS) $(IMPORT_PKGS) $(EXCLUDE_PKGS) $(ADD_DATA_FILE) $(WORK_PATH) --name=$@ $<
+	$(PYINSTALLER) $(BUILD_ONETYPE) $(BUILD_WINTYPE) $(LIB_DIRS) $(IMPORT_PKGS) $(EXCLUDE_PKGS) $(ADD_DATA_FILE) $(WORK_PATH) --name=$@ $<
 	@if [ -d $(TMP_WORK_DIR) ]; then rm -rf $(TMP_WORK_DIR); fi
 	@echo "--------------------------------------------------"
 	@echo "ビルド成功！ 'dist/$*' が生成されました。"
@@ -143,3 +145,4 @@ path-init:
 	@echo "$(LIBS_DIR)" >> $(PTH_FILE)
 	@echo "$(UTILS_DIR)" >> $(PTH_FILE)
 	@echo "$(SHARED_DIR)" >> $(PTH_FILE)
+	@echo "$(PROJECT_DIR)" >> $(PTH_FILE)

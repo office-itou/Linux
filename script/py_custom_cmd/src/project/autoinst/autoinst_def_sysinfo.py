@@ -5,7 +5,7 @@ from pathlib import Path
 
 # --- my library --------------------------------------------------------------
 from common.utils import (
-    IpAddressData,
+    NetworkIFData,
     infosystem,
 )
 
@@ -92,18 +92,8 @@ class SystemData:
     seed_path: Path | None = None  # preseed file name
     seed_urls: str | None = None  # preseed file name
     # --- network: nic configuration settings ---------------------------------
-    nics_path: Path | None = None  # path (/sys/devices/**/net/{name})
-    nics_name: str | None = None  # nic if name     (ex. ens160)
-    nics_madr: str | None = None  # "   if mac      (ex. 00:00:00:00:00:00)
-    nics_gway: str | None = None  # "   gateway     (ex. 192.168.1.254)
-    nics_nsvr: str | None = None  # "   nameserver  (ex. 192.168.1.254)
-    nics_fqdn: str | None = None  # hostname fqdn   (ex. sv-server.workgroup)
-    nics_host: str | None = None  # hostname        (ex. sv-server)
-    nics_wgrp: str | None = None  # domain          (ex. workgroup)
-    nics_stat: str | None = None  # nic if status   (ex. "up" or else)
-    nics_ipv4: IpAddressData = field(default_factory=lambda: IpAddressData())
-    nics_ipv6: IpAddressData = field(default_factory=lambda: IpAddressData())
-    nics_link: IpAddressData = field(default_factory=lambda: IpAddressData())
+    nics_info: list[NetworkIFData] | None = None  # nic configuration data
+    nics_tget: NetworkIFData | None = None  # target nic configuration data
     # --- network parameter: localhost ----------------------------------------
     ipv6_lhst: str = "::1"  # ipv6 local host address
     ipv4_lhst: str = "127.0.0.1"  # ipv4 local host address
