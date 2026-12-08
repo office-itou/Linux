@@ -1,17 +1,17 @@
-"""Common Function Package: autoinst [generated: 2026/12/05 22:03:40 JST (+0900)]"""
+"""Common Function Package: autoinst [generated: 2026/12/08 21:14:40 JST (+0900)]"""
 
-# --- Python library -----------------------------------------------------------
+# --- Python library ----------------------------------------------------------
 import importlib  # noqa: E402
 
 
-# --- my library ---------------------------------------------------------------
+# --- my library --------------------------------------------------------------
 __all__ = [
     "ConfigurationData",
     "InfoConfiguration",
     "InfoSrvDir",
-    "InfoSystem",
+    "InfoSystemParameter",
     "SrvDirData",
-    "SystemData",
+    "SystemParameterData",
     "file_backup",
     "file_origin",
     "get_conf_file",
@@ -20,7 +20,6 @@ __all__ = [
     "get_range_ipv4",
     "get_range_ipv6",
     "get_range_link",
-    "initialize",
     "mkdir_share",
     "mkdir_share_change_file_mode",
     "mkdir_share_create_directory",
@@ -74,9 +73,9 @@ _MODULE_MAP = {
     "ConfigurationData": ".autoinst_fn_common_cfg",
     "InfoConfiguration": ".autoinst_fn_common_cfg",
     "InfoSrvDir": ".autoinst_def_mkdir_share",
-    "InfoSystem": ".autoinst_fn_sysinfo",
+    "InfoSystemParameter": ".autoinst_fn_system_parameter",
     "SrvDirData": ".autoinst_def_mkdir_share",
-    "SystemData": ".autoinst_def_sysinfo",
+    "SystemParameterData": ".autoinst_def_system_parameter",
     "file_backup": ".autoinst_fn_file_backup",
     "file_origin": ".autoinst_fn_file_backup",
     "get_conf_file": ".autoinst_fn_get_conf_file",
@@ -85,7 +84,6 @@ _MODULE_MAP = {
     "get_range_ipv4": ".autoinst_fn_setup_network",
     "get_range_ipv6": ".autoinst_fn_setup_network",
     "get_range_link": ".autoinst_fn_setup_network",
-    "initialize": ".autoinst_fn_initialize",
     "mkdir_share": ".autoinst_fn_mkdir_share",
     "mkdir_share_change_file_mode": ".autoinst_fn_mkdir_share",
     "mkdir_share_create_directory": ".autoinst_fn_mkdir_share",
@@ -137,10 +135,7 @@ _MODULE_MAP = {
 
 
 def __getattr__(name):
-    try:
-        if name in _MODULE_MAP:
-            module = importlib.import_module(_MODULE_MAP[name], __name__)
-            return getattr(module, name)
-    except (OSError, Exception):  # noqa: BLE001
-        pass
+    if name in _MODULE_MAP:
+        module = importlib.import_module(_MODULE_MAP[name], __name__)
+        return getattr(module, name)
     raise AttributeError(f"module {__name__} has no attribute {name}")

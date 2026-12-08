@@ -41,7 +41,9 @@ CFG_GUI       = --windowed
 MAIN_SCRIPT   = 
 EXE_NAME      = 
 
-TARGET_SCRIPT = test_nic_info.py
+TARGET_SCRIPT = test_cmd.py \
+                test_cmd_nic_info.py \
+                test_cmd_mkdir_share.py
 
 TARGET_EXES   = $(TARGET_SCRIPT:.py=)
 

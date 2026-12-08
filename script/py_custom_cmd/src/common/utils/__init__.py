@@ -1,4 +1,4 @@
-"""Common Function Package: utils [generated: 2026/12/05 20:58:53 JST (+0900)]"""
+"""Common Function Package: utils [generated: 2026/12/08 21:14:40 JST (+0900)]"""
 
 # --- Python library ----------------------------------------------------------
 import importlib  # noqa: E402

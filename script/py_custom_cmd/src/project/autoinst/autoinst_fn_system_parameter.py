@@ -28,19 +28,20 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_def_sysinfo import SystemData
+from autoinst_def_system_parameter import SystemParameterData
+
 from autoinst_fn_common_cfg import InfoConfiguration
 
 
 # --- class and function ------------------------------------------------------
-class InfoSystem:
+class InfoSystemParameter:
     @debug_logger
     def __init__(self, info_conf: InfoConfiguration) -> None:
         _caller = get_caller_name()
         # ---------------------------------------------------------------------
         message_info(_caller, f"{'initialize':<10}:system data", omit=True)
-        self._valid_fields: set[str] = {f.name for f in fields(SystemData)}
-        self.data: SystemData = SystemData()
+        self._valid_fields: set[str] = {f.name for f in fields(SystemParameterData)}
+        self.data: SystemParameterData = SystemParameterData()
         if not self.data.temp_objs:
             self.data.temp_objs = tempfile.TemporaryDirectory(
                 ignore_cleanup_errors=True
@@ -383,12 +384,12 @@ class InfoSystem:
             else Path(self.data.seed_urls)
         )
         # --- network: nic for active -----------------------------------------
-        #_base_path: Path = addpath(
+        # _base_path: Path = addpath(
         #    base=self.data.tget_path, path=Path("/sys/class/net")
-        #)
-        #self.data.nics_info = []
-        #_nics_list: list[str] = sorted(find_nic(base_path=_base_path))
-        #for _nics_name in _nics_list:
+        # )
+        # self.data.nics_info = []
+        # _nics_list: list[str] = sorted(find_nic(base_path=_base_path))
+        # for _nics_name in _nics_list:
         #    self.data.nics_info.append(InfoNetworkIF(_nics_name))
         # --- network: nic for target -----------------------------------------
         if not self.data.nwrk_devs:
@@ -396,7 +397,8 @@ class InfoSystem:
                 base=self.data.tget_path, path=Path("/sys/class/net")
             )
             _nics_list: list[str] = sorted(find_nic(base_path=_base_path))
-            self.data.nwrk_devs = _nics_list[0]
+            message_info(_caller, f"{'nic list':<10}:{_nics_list}", omit=True)
+            self.data.nwrk_devs = _nics_list[0] if _nics_list else ""
             self.data.nwrk_madr = ""
         _nics_info: InfoNetworkIF = InfoNetworkIF(self.data.nwrk_devs)
         self.data.nwrk_madr = _nics_info.data.madr
@@ -448,10 +450,12 @@ class InfoSystem:
     def debug(self, debugout: bool = False) -> None:
         if debugout:
             _caller = get_caller_name()
-            message_info(_caller, f"{'*** start':<10}:SystemData ***", omit=True)
+            message_info(
+                _caller, f"{'*** start':<10}:SystemParameterData ***", omit=True
+            )
             for _key, _value in self.data.__dict__.items():
                 message_info(_caller, f"{_key}={_value or ''}", omit=True)
-            message_info(_caller, f"{'*** end':<10}:SystemData ***", omit=True)
+            message_info(_caller, f"{'*** end':<10}:SystemParameterData ***", omit=True)
 
     @debug_logger
     def print_info(self, debugout: bool = False) -> None:

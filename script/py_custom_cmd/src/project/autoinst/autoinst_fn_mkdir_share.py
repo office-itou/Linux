@@ -83,11 +83,14 @@ def mkdir_share_create_directory(info_dirs) -> None:
 def mkdir_share_change_file_mode(info_dirs) -> None:
     _caller = get_caller_name()
     _data = info_dirs.syst.data
+    _tget_path: Path = getattr(_data, "tget_path", None)
     try:
         message_info(_caller, f"{'info':<10}:change file mode", omit=True)
         if _data.samb_grup and _data.samb_user:
             for _attr_dict in info_dirs.data.attr:
-                _dirs_path: Path = _attr_dict["path"]
+                _dirs_path: Path = addpath(
+                    base=_tget_path, path=Path(_attr_dict["path"])
+                )
                 _dirs_attr: str = _attr_dict["attr"]
                 if _dirs_path.exists():
                     _envs_list = os.environ.copy()
@@ -177,14 +180,14 @@ def mkdir_share_create_symlink(info_dirs):
                 _link_path: Path = addpath(
                     base=_tget_path, path=Path(f"{_line['link']}/{_srcs_path.name}")
                 )
-            _link_path.parent.mkdir(parents=True, exist_ok=True)
             if not _link_path.exists():
-                message_info(_caller, f"{'info':<10}:{_link_path}", omit=True)
+                message_info(_caller, f"{'mklink':<10}:{_link_path}", omit=True)
+                _link_path.parent.mkdir(parents=True, exist_ok=True)
                 _link_path.symlink_to(
                     target=_srcs_path, target_is_directory=bool(_srcs_path.is_dir())
                 )
                 if not _link_path.exists():
-                    message_info(_caller, f"{'info':<10}:{_link_path}", omit=True)
+                    message_info(_caller, f"{'touch':<10}:{_link_path}", omit=True)
                     fwrite(dest_path=_link_path, data="", text=True, backup=False)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e, omit=False, raise_exit=False)

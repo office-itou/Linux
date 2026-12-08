@@ -10,7 +10,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_sysinfo import InfoSystem
+from autoinst_fn_system_parameter import InfoSystemParameter
 
 
 # --- class and function ------------------------------------------------------
@@ -25,7 +25,7 @@ class SrvDirData:
 
 class InfoSrvDir:
     @debug_logger
-    def __init__(self, info_syst: InfoSystem) -> None:
+    def __init__(self, info_syst: InfoSystemParameter) -> None:
         _caller = get_caller_name()
         # ---------------------------------------------------------------------
         message_info(_caller, f"{'initialize':<10}:system data", omit=True)

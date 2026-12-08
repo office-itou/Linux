@@ -1,4 +1,5 @@
 # --- python library ----------------------------------------------------------
+import os
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -13,13 +14,19 @@ from common.utils import (
 # --- import module -----------------------------------------------------------
 # --- class and function ------------------------------------------------------
 @dataclass
-class SystemData:
+class SystemParameterData:
     prog_path: Path = field(
         default_factory=lambda: infosystem.program_path
     )  # program name
     prog_name: str = field(
         default_factory=lambda: infosystem.program_name
     )  # program name
+    # --- operation user ------------------------------------------------------
+    user_name: str | None = os.getenv("USER", "")  # user name
+    user_home: str | None = os.getenv("HOME", "")  # user home directory
+    sudo_user: str | None = os.getenv("SUDO_USER", "")  # sudo user name
+    sudo_home: str | None = os.getenv("SUDO_HOME", "")  # sudo user home directory
+    syst_lang: str = field(default_factory=lambda: infosystem.lang)  # system language
     # --- debug ---------------------------------------------------------------
     dbgs_flag: bool | None = None  # debug flag
     dout_flag: bool | None = None  # debug out flag
