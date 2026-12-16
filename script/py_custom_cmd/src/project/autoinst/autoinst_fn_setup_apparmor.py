@@ -32,6 +32,8 @@ def setup_apparmor(info_syst) -> None:
         _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
+        elif _result.stdout:
+            print(_result.stdout)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
 

@@ -18,8 +18,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
 
 
 # --- class and function ------------------------------------------------------
@@ -295,7 +294,7 @@ def setup_samba(info_syst) -> None:
                 backup=False,
                 append=True,
             )
-            file_backup(info_syst=info_syst, orig_path=_conf_temp, mode="init")
+            #file_backup(info_syst=info_syst, orig_path=_conf_temp, mode="init")
             # --- output ----------------------------------------------------------
             message_info(_caller, f"{'info':<10}:output", omit=True)
             _envs_list["_CONF_TEMP"] = str(_conf_temp)

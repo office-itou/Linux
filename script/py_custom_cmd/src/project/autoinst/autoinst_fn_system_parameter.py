@@ -29,38 +29,14 @@ from common.utils import (
 
 # --- import module -----------------------------------------------------------
 from autoinst_def_system_parameter import SystemParameterData
-
 from autoinst_fn_common_cfg import InfoConfiguration
 
 
 # --- class and function ------------------------------------------------------
 class InfoSystemParameter:
     @debug_logger
-    def __init__(self, info_conf: InfoConfiguration) -> None:
-        _caller = get_caller_name()
-        # ---------------------------------------------------------------------
-        message_info(_caller, f"{'initialize':<10}:system data", omit=True)
-        self._valid_fields: set[str] = {f.name for f in fields(SystemParameterData)}
-        self.data: SystemParameterData = SystemParameterData()
-        if not self.data.temp_objs:
-            self.data.temp_objs = tempfile.TemporaryDirectory(
-                ignore_cleanup_errors=True
-            )
-        if not self.data.temp_path:
-            self.data.temp_path = Path(self.data.temp_objs.name)
-        self.conf = info_conf
-        message_info(_caller, f"{'complete':<10}:system data", omit=True)
-        # ---------------------------------------------------------------------
-        message_info(_caller, f"{'configure':<10}:user data", omit=True)
-        self._get_target_dir()
-        self._get_target_dist()
-        self._get_target_machine()
-        self._get_target_ntwk_info()
-        self._get_target_share_dir()
-        self._get_target_nologin()
-        self._get_command_line()
-        self._get_target_nics_info()
-        message_info(_caller, f"{'complete':<10}:user data", omit=True)
+    def __init__(self) -> None:
+        self.data: SystemParameterData | None = None
 
     def __enter__(self):
         pass
@@ -86,6 +62,7 @@ class InfoSystemParameter:
                 self.data.tget_path = _tget_path
                 break
 
+    @debug_logger
     def _get_target_dist(self) -> None:
         _caller = get_caller_name()
         # --- distribution ----------------------------------------------------
@@ -98,6 +75,7 @@ class InfoSystemParameter:
         self.data.dist_vers = _info_dist.vers
         self.data.dist_code = _info_dist.code
 
+    @debug_logger
     def _get_target_machine(self) -> None:
         _caller = get_caller_name()
         # --- target machine --------------------------------------------------
@@ -107,6 +85,7 @@ class InfoSystemParameter:
         if os.path.ismount("/usr/bin/ischroot"):
             self.data.tget_cntr = True
 
+    @debug_logger
     def _get_target_nics_info(self) -> None:
         _caller = get_caller_name()
         # --- network: nic configuration settings -----------------------------
@@ -133,6 +112,7 @@ class InfoSystemParameter:
         # self.data.nics_ipv6 = info_ntwk.data.ipv6  # ipv6 address information
         # self.data.nics_link = info_ntwk.data.link  # link address information
 
+    @debug_logger
     def _get_target_ntwk_info(self) -> None:
         _caller = get_caller_name()
         # --- network parameter: input value  ---------------------------------
@@ -203,6 +183,7 @@ class InfoSystemParameter:
         self.data.link_ladr = None  # addr low
         self.data.link_radr = None  # reverse
 
+    @debug_logger
     def _get_target_share_dir(self) -> None:
         _caller = get_caller_name()
         # --- shared directory parameter --------------------------------------
@@ -245,6 +226,7 @@ class InfoSystemParameter:
         self.data.samp_path = self.data.back_path / "samp"  # sample file directory
         self.data.logs_path = self.data.back_path / "logs"  # log file directory
 
+    @debug_logger
     def _get_target_nologin(self) -> None:
         _caller = get_caller_name()
         # --- nologin ---------------------------------------------------------
@@ -254,12 +236,14 @@ class InfoSystemParameter:
                 self.data.nlin_path = _tget_path
                 break
 
+    @debug_logger
     def _get_command_line(self) -> None:
         _caller = get_caller_name()
         # --- command line ----------------------------------------------------
         _params: dict[str, str | bool] = cmdline()
         for _key, _value in _params.items():
             _val_str = str(_value) if _value else None
+            message_info(_caller, f"{'info':<10}:{_key}={_val_str}", omit=True)
             match _key:
                 # --- debug ---------------------------------------------------
                 case "debug" | "dbg":
@@ -287,6 +271,7 @@ class InfoSystemParameter:
                     self.data.seed_urls = _val_str
                 # nocloud
                 case "ds":
+                    _val_str = re.sub(r"^[a-z;]+=(.+)$", r"\1", _val_str)
                     self.data.seed_urls = f"{_val_str}/user-data"
                 # kickstart
                 case "inst.ks":
@@ -325,24 +310,50 @@ class InfoSystemParameter:
                 case "netcfg/get_nameservers" | "nameserver":
                     self.data.ipv4_nsvr = _val_str
                 case "ip" | "ip4" | "ipv4":
-                    _list = str(_val_str + ":" * 8).split(":")
-                    match _list[1].lower():
-                        case "dhcp" | "dhcp4":
-                            self.data.ipv4_auto = True
-                            self.data.ipv4_addr = ""
-                            self.data.ipv4_gway = ""
-                            self.data.ipv4_mask = ""
-                            self.data.nwrk_host = ""
-                            self.data.nwrk_wgrp = ""
-                            self.data.ipv4_nsvr = ""
-                        case _:
-                            self.data.ipv4_auto = False
-                            self.data.ipv4_addr = _list[1] if _list[1] else None
-                            self.data.ipv4_gway = _list[3] if _list[3] else None
-                            self.data.ipv4_mask = _list[4] if _list[4] else None
-                            self.data.nwrk_host = _list[5] if _list[5] else None
-                            self.data.nwrk_wgrp = _list[6] if _list[6] else None
-                            self.data.ipv4_nsvr = _list[8] if _list[8] else None
+                    """
+                    # ip=off
+                    # ip=dhcp
+                    # ip=${ipv4addr}:           :${ipv4gway}:${ipv4mask}:${hostname}:${ethrname}:none,auto6
+                    # ip=${ipv4addr}:${rootserv}:${ipv4gway}:${ipv4mask}:${hostname}:${ethrname}:static    :${ipv4nsvr}
+                    #     0         :1          :2          :3          :4          :5          :6         :7          :8
+                    """  # noqa: E501
+                    _match = re.search(r"^([0-9.]+|dhcp[0-9]?):.+$", _val_str.lower())
+                    if _match:
+                        match _match.group(1):
+                            case "dhcp" | "dhcp4":
+                                self.data.ipv4_auto = True
+                            case _:
+                                _list = str(_val_str + ":" * 8).split(":")
+                                self.data.ipv4_auto = (
+                                    False if "static" in _list[6] else True
+                                )
+                                if _list[0]:
+                                    self.data.ipv4_addr = _list[0]
+                                if _list[2]:
+                                    self.data.ipv4_gway = _list[2]
+                                if _list[3]:
+                                    self.data.ipv4_mask = _list[3]
+                                if _list[4]:
+                                    _host_list: list[str] = _list[4].split(".")
+                                    self.data.nwrk_host = _host_list[0]
+                                    self.data.nwrk_wgrp = (
+                                        ".".join(_host_list[1:])
+                                        if _host_list[1:]
+                                        else ""
+                                    )
+                                if _list[5]:
+                                    self.data.nwrk_devs = _list[5]
+                                if _list[7]:
+                                    self.data.ipv4_nsvr = _list[7]
+                    #else:
+                        #self.data.ipv4_auto = None
+                        #self.data.ipv4_addr = ""
+                        #self.data.ipv4_gway = ""
+                        #self.data.ipv4_mask = ""
+                        #self.data.nwrk_host = ""
+                        #self.data.nwrk_wgrp = ""
+                        #self.data.nwrk_devs = ""
+                        #self.data.ipv4_nsvr = ""
                 case "ifcfg":
                     _list = str(_val_str + "=" * 1).split("=")
                     self.data.nwrk_devs = _list[1]
@@ -392,13 +403,13 @@ class InfoSystemParameter:
         # for _nics_name in _nics_list:
         #    self.data.nics_info.append(InfoNetworkIF(_nics_name))
         # --- network: nic for target -----------------------------------------
+        _base_path: Path = addpath(
+            base=self.data.tget_path, path=Path("/sys/class/net")
+        )
+        self.data.nwrk_nics = sorted(find_nic(base_path=_base_path))
+        message_info(_caller, f"{'nic list':<10}:{self.data.nwrk_nics}", omit=True)
         if not self.data.nwrk_devs:
-            _base_path: Path = addpath(
-                base=self.data.tget_path, path=Path("/sys/class/net")
-            )
-            _nics_list: list[str] = sorted(find_nic(base_path=_base_path))
-            message_info(_caller, f"{'nic list':<10}:{_nics_list}", omit=True)
-            self.data.nwrk_devs = _nics_list[0] if _nics_list else ""
+            self.data.nwrk_devs = self.data.nwrk_nics[0] if self.data.nwrk_nics else ""
             self.data.nwrk_madr = ""
         _nics_info: InfoNetworkIF = InfoNetworkIF(self.data.nwrk_devs)
         self.data.nwrk_madr = _nics_info.data.madr
@@ -447,6 +458,33 @@ class InfoSystemParameter:
         self.data.nwrk_fqdn = f"{self.data.nwrk_host}.{self.data.nwrk_wgrp}"
 
     @debug_logger
+    def initialize(self, info_conf: InfoConfiguration) -> None:
+        _caller = get_caller_name()
+        # ---------------------------------------------------------------------
+        message_info(_caller, f"{'initialize':<10}:system data", omit=True)
+        self._valid_fields: set[str] = {f.name for f in fields(SystemParameterData)}
+        self.data: SystemParameterData = SystemParameterData()
+        if not self.data.temp_objs:
+            self.data.temp_objs = tempfile.TemporaryDirectory(
+                ignore_cleanup_errors=True
+            )
+        if not self.data.temp_path:
+            self.data.temp_path = Path(self.data.temp_objs.name)
+        self.conf = info_conf
+        message_info(_caller, f"{'complete':<10}:system data", omit=True)
+        # ---------------------------------------------------------------------
+        message_info(_caller, f"{'configure':<10}:user data", omit=True)
+        self._get_target_dir()
+        self._get_target_dist()
+        self._get_target_machine()
+        self._get_target_ntwk_info()
+        self._get_target_share_dir()
+        self._get_target_nologin()
+        self._get_command_line()
+        self._get_target_nics_info()
+        message_info(_caller, f"{'complete':<10}:user data", omit=True)
+
+    @debug_logger
     def debug(self, debugout: bool = False) -> None:
         if debugout:
             _caller = get_caller_name()
@@ -467,8 +505,16 @@ class InfoSystemParameter:
                     case (
                         "prog_path"
                         | "prog_name"
+                        | "user_name"
+                        | "user_home"
+                        | "sudo_user"
+                        | "sudo_home"
+                        | "syst_lang"
                         | "dbgs_flag"
                         | "dout_flag"
+                        | "tmil_flag"
+                        | "tmil_cols"
+                        | "tmil_rows"
                         | "dist_name"
                         | "dist_vers"
                         | "dist_code"
@@ -512,6 +558,7 @@ class InfoSystemParameter:
                         | "ipv4_dumy"
                         | "ntps_fbak"
                         | "nwrk_devs"
+                        | "nwrk_madr"
                         | "nwrk_fqdn"
                         | "nwrk_host"
                         | "nwrk_wgrp"

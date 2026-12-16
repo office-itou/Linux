@@ -12,9 +12,8 @@ if _prog_path.suffix:
     sys.path.append(_adds_name)
 # ruff: noqa: F401,E402
 # --- import module -----------------------------------------------------------
-from autoinst_def_system_parameter import SystemParameterData
-
 from autoinst_def_mkdir_share import InfoSrvDir, SrvDirData
+from autoinst_def_system_parameter import SystemParameterData
 from autoinst_fn_common_cfg import ConfigurationData, InfoConfiguration
 from autoinst_fn_file_backup import file_backup, file_origin
 from autoinst_fn_get_conf_file import get_conf_file
@@ -63,6 +62,7 @@ from autoinst_fn_setup_network import (
     get_range_ipv4,
     get_range_ipv6,
     get_range_link,
+    setup_network_interfaces,
 )
 from autoinst_fn_setup_nfs import setup_nfs
 from autoinst_fn_setup_resolv import setup_resolv

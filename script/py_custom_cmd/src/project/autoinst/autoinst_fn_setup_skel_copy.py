@@ -10,6 +10,7 @@ from common.utils import (
     get_caller_name,
     handle_fatal_error,
     message_info,
+    message_warn,
 )
 
 
@@ -34,28 +35,32 @@ def setup_skel_copy(info_syst) -> None:
         _home_list: list[Path] = sorted(list(_home_path.glob(r"*")))
         for _dirs_path in [_root_path, *_home_list]:
             if not _dirs_path.exists():
-                print(f"{'skip':<10}:{_dirs_path}")
+                message_info(_caller, f"{'skip':<10}:{_dirs_path}", omit=True)
                 continue
             _user_name = _dirs_path.owner()
             _grup_name = _dirs_path.group()
-            print(f"{'setup':<10}:{_dirs_path}({_user_name}:{_grup_name})")
+            message_info(
+                _caller,
+                f"{'setup':<10}:{_dirs_path}({_user_name}:{_grup_name}",
+                omit=True,
+            )
             _skel_list: list[Path] = sorted(list(_skel_path.rglob(r"*")))
             for _srcs_path in _skel_list:
                 _dest_path: Path = _dirs_path / _srcs_path.relative_to(_skel_path)
                 if _srcs_path.is_file():
-                    print(f"{'copy':<10}:{_dest_path}")
+                    message_info(_caller, f"{'copy':<10}:{_dest_path}", omit=True)
                     shutil.copy2(_srcs_path, _dest_path)
                 elif _srcs_path.is_dir():
-                    print(f"{'mkdir':<10}:{_dest_path}")
+                    message_info(_caller, f"{'mkdir':<10}:{_dest_path}", omit=True)
                     _dest_path.mkdir(mode=0o755, parents=True, exist_ok=True)
                 elif _srcs_path.is_symlink:
-                    print(f"{'ln -s':<10}:{_dest_path}")
+                    message_info(_caller, f"{'ln -s':<10}:{_dest_path}", omit=True)
                     _tget_path = delpath(base=_tget_path, path=_srcs_path)
                     _dest_path.symlink_to(
                         target=_tget_path, target_is_directory=bool(_srcs_path.is_dir())
                     )
                 else:
-                    print(f"{'unknown':<10}:{_srcs_path}")
+                    message_warn(_caller, f"{'unknown':<10}:{_srcs_path}", omit=True)
                     continue
                 shutil.chown(path=_dest_path, user=_user_name, group=_grup_name)
 

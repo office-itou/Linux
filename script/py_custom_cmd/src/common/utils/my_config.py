@@ -67,13 +67,12 @@ class InfoSystem:
 
         import __main__
 
-        terminal: bool = False
-        try:
-            terminal_size: os.terminal_size = os.get_terminal_size
-            terminal: bool = True
-        except (OSError, Exception):  # noqa: BLE001
-            pass
         terminal_size: os.terminal_size = shutil.get_terminal_size(fallback=(80, 24))
+        terminal: bool = bool(terminal_size) if terminal_size else False
+        try:
+            os.get_terminal_size()
+        except OSError:
+            terminal: bool = False
 
         # 実行中のプログラム名とユーザー環境情報の取得
         program_path: Path | None = (

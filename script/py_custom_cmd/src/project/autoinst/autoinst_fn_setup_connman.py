@@ -1,5 +1,5 @@
 # --- python library ----------------------------------------------------------
-import shutil
+import os
 from pathlib import Path
 
 # --- my library --------------------------------------------------------------
@@ -7,6 +7,8 @@ from common.utils import (
     addpath,
     cat,
     debug_logger,
+    delpath,
+    find_command,
     find_serivce,
     fread,
     fwrite,
@@ -17,8 +19,8 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
+from autoinst_fn_setup_network import setup_network_interfaces
 
 
 # --- class and function ------------------------------------------------------
@@ -44,7 +46,7 @@ def setup_connman(info_syst) -> None:
             fread(src_path=_conf_path, text=True) + "\n" if _conf_path.exists() else ""
         )
         if _tags_text not in _read_text:
-            _writ_text: str = cat(fr"""
+            _writ_text: str = cat(rf"""
 				{_tags_text}
 				AllowHostnameUpdates = false
 				AllowDomainnameUpdates = false
@@ -60,55 +62,69 @@ def setup_connman(info_syst) -> None:
             )
             file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- disable_dns_proxy.conf ------------------------------------------
-        _comd_path: Path = Path(shutil.which("connmand"))
+        _comd_path: Path = find_command(tget_path=_tget_path, comd_name="connmand")
+        _comd_file: Path = delpath(base=_tget_path, path=_comd_path)
         _conf_path: Path = addpath(
             base=_tget_path,
             path=Path("/etc/systemd/system/connman.service.d/disable_dns_proxy.conf"),
         )
         file_backup(info_syst=info_syst, orig_path=_conf_path)
         file_origin(info_syst=info_syst, orig_path=_conf_path)
-        _writ_text: str = cat(fr"""
+        _writ_text: str = cat(rf"""
 			[Service]
 			ExecStart=
-			ExecStart=${_comd_path} -n --nodnsproxy
+			ExecStart={_comd_file} -n --nodnsproxy
 		""")
         fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
         file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- settings --------------------------------------------------------
-        _madr_text = _data.nwrk_madr.replace(":")
-        _conf_path: Path = addpath(
-            base=_tget_path,
-            path=Path(f"/var/lib/connman/ethernet_{_madr_text}_cable/settings"),
-        )
-        file_backup(info_syst=info_syst, orig_path=_conf_path)
-        file_origin(info_syst=info_syst, orig_path=_conf_path)
-        _writ_text: str = cat(fr"""
-			[ethernet_${_madr_text}_cable]
-			Name=Wired
-			AutoConnect=true
-			Modified=
-		""")
-        if _data.ipv4_auto:
-            _writ_text += cat(r"""
-				IPv4.method=dhcp
-				IPv4.DHCP.LastAddress=
-				IPv6.method=auto
-				IPv6.privacy=prefered
-			""")
-        else:
-            _writ_text += cat(fr"""
-				IPv4.method=manual
-				IPv4.netmask_prefixlen=${_data.ipv4_prfx}
-				IPv4.local_address=${_data.ipv4_addr}
-				IPv4.gateway=${_data.ipv4_gway}
-				IPv6.method=auto
-				IPv6.privacy=prefered
-				Nameservers=${_data.ipv4_nsvr};
-				Domains=${_data.nwrk_wgrp};
-				IPv6.DHCP.DUID=
-			""")
-        fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
-        file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
+        for _nics_info in _data.nics_info:
+            message_info(_caller, f"{'nic name':<10}:{_nics_info.name}", omit=True)
+            _madr_text: str = _nics_info.madr.replace(":", "")
+            _conf_path: Path = addpath(
+                base=_tget_path,
+                path=Path(f"/var/lib/connman/ethernet_{_madr_text}_cable/settings"),
+            )
+            file_backup(info_syst=info_syst, orig_path=_conf_path)
+            file_origin(info_syst=info_syst, orig_path=_conf_path)
+            if _nics_info.name == _data.nwrk_devs:
+                _writ_text: str = cat(rf"""
+					[ethernet_{_madr_text}_cable]
+					Name=Wired
+					AutoConnect=true
+					Modified=
+				""")
+                if _data.ipv4_auto:
+                    _writ_text += cat(r"""
+						IPv4.method=dhcp
+						IPv4.DHCP.LastAddress=
+						IPv6.method=auto
+						IPv6.privacy=prefered
+					""")
+                else:
+                    _writ_text += cat(rf"""
+						IPv4.method=manual
+						IPv4.netmask_prefixlen={_data.ipv4_prfx}
+						IPv4.local_address={_data.ipv4_addr}
+						IPv4.gateway={_data.ipv4_gway}
+						IPv6.method=auto
+						IPv6.privacy=prefered
+						Nameservers={_data.ipv4_nsvr};
+						Domains={_data.nwrk_wgrp};
+						IPv6.DHCP.DUID=
+					""")
+            else:
+                _writ_text: str = cat(rf"""
+					[ethernet_{_madr_text}_cable]
+					Name=Wired
+					AutoConnect=false
+					Modified=
+				""")
+            fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
+            os.chmod(_conf_path, 0o600)
+            file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
+        # --- /etc/network/interfaces -----------------------------------------
+        setup_network_interfaces(info_syst)
         # --- service restart -------------------------------------------------
         if not info_syst.data.tget_chrt:
             restart_service(srvc_name=_srvc_name)

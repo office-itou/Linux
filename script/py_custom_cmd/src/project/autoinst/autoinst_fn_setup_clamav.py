@@ -15,4 +15,3 @@ def setup_clamav(info_syst) -> None:
     _caller = get_caller_name()
     _data = info_syst.data
     _tget_path: Path = getattr(_data, "tget_path", None)
-

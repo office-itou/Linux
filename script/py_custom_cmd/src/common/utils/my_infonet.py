@@ -15,6 +15,8 @@ from common.utils import (
     debug_logger,
     get_caller_name,
     handle_fatal_error,
+    is_chroot,
+    is_service_active,
     is_vm_type,
     message_alert,
     message_info,
@@ -49,6 +51,9 @@ class NetworkIFData:
     host: str | None = None  # hostname
     wgrp: str | None = None  # domain
     stat: str | None = None  # nic if status
+    nmvr: str | None = None  # network manager version
+    nmid: str | None = None  # "               connection id
+    uuid: str | None = None  # "               connection uuid
     ipv4: IpAddressData = field(default_factory=IpAddressData)
     ipv6: IpAddressData = field(default_factory=IpAddressData)
     link: IpAddressData = field(default_factory=IpAddressData)
@@ -64,7 +69,7 @@ class InfoNetworkIF:
             message_alert(
                 _caller, f"{'alert':<10}:no nic name ({nic_name}) ", omit=True
             )
-            return None
+            return
         message_info(_caller, f"{'info':<10}:nic name:{nic_name}", omit=True)
         self.data.name = nic_name
         self.get_nic_information()
@@ -73,8 +78,13 @@ class InfoNetworkIF:
         self.get_gateway()
         self.get_nameserver()
         self.get_ip_address()
+        if shutil.which("nmcli"):
+            self.data.nmvr = netman_version()
+            self.data.nmid = netman_connection_name(self.data.name)
+            self.data.uuid = netman_connection_uuid(self.data.nmid)
 
     # --- nic information -----------------------------------------------------
+    @debug_logger
     def get_nic_information(self) -> None:
         _caller = get_caller_name()
         message_info(
@@ -87,6 +97,7 @@ class InfoNetworkIF:
             message_warn(_caller, f"{'not found':<10}:{self.data.path}", omit=True)
 
     # --- status --------------------------------------------------------------
+    @debug_logger
     def get_status(self) -> None:
         _caller = get_caller_name()
         message_info(_caller, f"{'info':<10}:{self.data.name}:status", omit=True)
@@ -101,6 +112,7 @@ class InfoNetworkIF:
                 )
 
     # --- hostname ------------------------------------------------------------
+    @debug_logger
     def get_hostname(self) -> None:
         _caller = get_caller_name()
         message_info(_caller, f"{'info':<10}:{self.data.name}:hostname", omit=True)
@@ -131,6 +143,7 @@ class InfoNetworkIF:
             )
 
     # --- gateway -------------------------------------------------------------
+    @debug_logger
     def get_gateway(self) -> None:
         _caller = get_caller_name()
         message_info(_caller, f"{'info':<10}:{self.data.name}:gateway", omit=True)
@@ -154,6 +167,7 @@ class InfoNetworkIF:
                     break
 
     # --- nameserver ----------------------------------------------------------
+    @debug_logger
     def get_nameserver(self) -> None:
         _caller = get_caller_name()
         message_info(_caller, f"{'info':<10}:{self.data.name}:nameserver", omit=True)
@@ -178,12 +192,14 @@ class InfoNetworkIF:
                     self.data.nsvr = ",".join(_find) if _find else ""
 
     # --- get ip address ------------------------------------------------------
+    @debug_logger
     def get_ip_address(self) -> None:
         _caller = get_caller_name()
         message_info(
             _caller, f"{'info':<10}:{self.data.name}:get ip address", omit=True
         )
 
+        @debug_logger
         def _get_ip_address_plain(self, env: dict[str, str]) -> None:
             message_info(
                 _caller, f"{'info':<10}:{self.data.name}:get ip address", omit=True
@@ -262,6 +278,7 @@ class InfoNetworkIF:
                     self.data.link.ladr = ipv6_lower(addr=self.data.link.addr)
                     self.data.link.radr = ipv6_reverse(addr=self.data.link.addr)
 
+        @debug_logger
         def _get_ip_address_json(self, env: dict[str, str], data: str) -> None:
             message_info(
                 _caller,
@@ -293,6 +310,7 @@ class InfoNetworkIF:
                                         _get_ip_address_json_link(self, data=_addr_info)
                     break
 
+        @debug_logger
         def _get_ip_address_json_ipv4(self, data: dict) -> None:
             self.data.ipv4.auto = "dhcp" if data.get("dynamic", False) else ""
             self.data.ipv4.addr = data.get("local", "0.0.0.0")
@@ -303,6 +321,7 @@ class InfoNetworkIF:
             self.data.ipv4.ladr = ipv4_lower(addr=self.data.ipv4.addr)
             self.data.ipv4.radr = ipv4_reverse(addr=self.data.ipv4.addr)
 
+        @debug_logger
         def _get_ip_address_json_ipv6(self, data: str) -> None:
             self.data.ipv6.auto = str("dhcp" if data.get("dynamic", False) else "")
             self.data.ipv6.addr = data.get("local", "::0")
@@ -314,6 +333,7 @@ class InfoNetworkIF:
             self.data.ipv6.ladr = ipv6_lower(addr=self.data.ipv6.addr)
             self.data.ipv6.radr = ipv6_reverse(addr=self.data.ipv6.addr)
 
+        @debug_logger
         def _get_ip_address_json_link(self, data: str) -> None:
             self.data.link.auto = str("dhcp" if data.get("dynamic", False) else "")
             self.data.link.addr = data.get("local", "::0")
@@ -344,19 +364,20 @@ def find_nic(base_path: Path = Path("/sys/class/net")) -> list[str] | None:
         _real_path = _find_path.resolve()
         _file_path = _real_path / "operstate"
         _nics_stat = _file_path.read_text().strip().lower()
-        if _nics_stat != "up":
+        if _nics_stat != "up" and _nics_stat != "down":
             continue
         _uper_path = next(_real_path.glob("upper_*"), None)
         if _uper_path:
             continue
-        _envs_list: dict[str, str] = os.environ.copy()
-        _envs_list["_NICS_NAME"] = str(_real_path.name)
-        _shel_comd: str = r'/sbin/ip -oneline address show dev "${_NICS_NAME:?}"'
-        _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-        elif _result.stdout:
-            _nics_list.append(_real_path.name)
+        _nics_list.append(_real_path.name)
+        #_envs_list: dict[str, str] = os.environ.copy()
+        #_envs_list["_NICS_NAME"] = str(_real_path.name)
+        #_shel_comd: str = r'/sbin/ip -oneline address show dev "${_NICS_NAME:?}"'
+        #_result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+        #if _result.returncode != 0 and _result.stderr:
+        #    print(_result.stderr)
+        #elif _result.stdout:
+        #    _nics_list.append(_real_path.name)
     return _nics_list
 
 
@@ -480,5 +501,68 @@ def ipv6_omit(addr: str) -> str:
     try:
         _ipv6_objs = ipaddress.IPv6Address(addr)
         return _ipv6_objs.compressed
+    except (OSError, Exception) as e:  # noqa: BLE001
+        handle_fatal_error(_caller, e)
+
+
+@debug_logger
+def netman_version() -> str:
+    _caller = get_caller_name()
+    try:
+        _srvc_name: str = "NetworkManager.service"
+        _comd_vers: str = ""
+        if is_service_active(_srvc_name) and not is_chroot():
+            _shel_comd: str = r"nmcli --version"
+            _result: CompletedProcess = run_subprocess(_shel_comd)
+            _comd_vers: str = ""
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+            elif _result.stdout:
+                _comd_vers: str = str(_result.stdout).rstrip("\n")
+        return _comd_vers
+    except (OSError, Exception) as e:  # noqa: BLE001
+        handle_fatal_error(_caller, e)
+
+
+@debug_logger
+def netman_connection_name(nwrk_devs: str) -> str | None:
+    _caller = get_caller_name()
+    try:
+        _srvc_name: str = "NetworkManager.service"
+        _cnct_name: str = ""
+        if nwrk_devs and is_service_active(_srvc_name) and not is_chroot():
+            _envs_list = os.environ.copy()
+            _envs_list["_NWRK_DEVS"] = nwrk_devs
+            _shel_comd: str = r'nmcli --terse --fields GENERAL.CONNECTION device show "${_NWRK_DEVS:?}"'
+            _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+            _cnct_name: str = ""
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+            elif _result.stdout:
+                _cnct_name: str = str(_result.stdout).split(":")[1].rstrip("\n")
+        return _cnct_name
+    except (OSError, Exception) as e:  # noqa: BLE001
+        handle_fatal_error(_caller, e)
+
+
+@debug_logger
+def netman_connection_uuid(cnct_name: str) -> str | None:
+    _caller = get_caller_name()
+    try:
+        _srvc_name: str = "NetworkManager.service"
+        _cnct_uuid: str = ""
+        if cnct_name and is_service_active(_srvc_name) and not is_chroot():
+            _envs_list = os.environ.copy()
+            _envs_list["_CNCT_NAME"] = cnct_name
+            _shel_comd: str = (
+                r'nmcli --terse --fields GENERAL.UUID connection show "${_CNCT_NAME:?}"'
+            )
+            _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+            _cnct_uuid: str = ""
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+            elif _result.stdout:
+                _cnct_uuid: str = str(_result.stdout).split(":")[1].rstrip("\n")
+        return _cnct_uuid
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)

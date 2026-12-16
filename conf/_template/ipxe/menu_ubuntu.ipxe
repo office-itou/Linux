@@ -28,7 +28,7 @@ goto menu
 
 :ubuntu-server
 set messages Loading Ubuntu ${vers} Server ...
-set parmauto automatic-ubiquity noprompt autoinstall cloud-config-url=/dev/null ds=nocloud;s=${srvrhttp}/conf/nocloud/ubuntu_server
+set parmauto automatic-ubiquity noprompt autoinstall cloud-config-url=/dev/null ds=nocloud;s=${srvrhttp}/conf/nocloud/ubuntu-${vers}_server
 set ntwkconf network-config=enabled
 set imgsdirs ${srvrhttp}/imgs/ubuntu-live-${vers}
 set exptdirs ${srvraddr}:/srv/exports/nfs/imgs/ubuntu-live-${vers}
@@ -36,7 +36,7 @@ goto ubuntu-common
 
 :ubuntu-desktop
 set messages Loading Ubuntu ${vers} Desktop ...
-set parmauto automatic-ubiquity noprompt autoinstall cloud-config-url=/dev/null ds=nocloud;s=${srvrhttp}/conf/nocloud/ubuntu_desktop
+set parmauto automatic-ubiquity noprompt autoinstall cloud-config-url=/dev/null ds=nocloud;s=${srvrhttp}/conf/nocloud/ubuntu-${vers}_desktop
 set ntwkconf network-config=disabled
 set imgsdirs ${srvrhttp}/imgs/ubuntu-desktop-${vers}
 set exptdirs ${srvraddr}:/srv/exports/nfs/imgs/ubuntu-desktop-${vers}

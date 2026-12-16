@@ -35,12 +35,11 @@ def run_subprocess(*args, **kwargs) -> CompletedProcess:
         args_text: str = (
             " ".join(s for arg in args for s in arg)
             if isinstance(*args, list)
-            else " ".join(str(s).rstrip(r"\\") for arg in args for s in arg.split())
+            else " ".join(str(s).rstrip(r"\\") for arg in args for s in arg.split())  # noqa: B005
         )
+        # print(f"args     :{args}")
         # print(f"args_text:{args_text}")
-        if _shel_file := shutil.which("bash"):
-            kwargs.setdefault("executable", _shel_file)
-        elif _shel_file := shutil.which("sh"):
+        if (_shel_file := shutil.which("bash")) or (_shel_file := shutil.which("sh")):
             kwargs.setdefault("executable", _shel_file)
         kwargs.setdefault("shell", True)
         if not isinstance(kwargs.get("env"), dict) or "LANG" not in kwargs["env"]:
@@ -49,8 +48,9 @@ def run_subprocess(*args, **kwargs) -> CompletedProcess:
             kwargs.setdefault("capture_output", True)
         kwargs.setdefault("check", False)
         kwargs.setdefault("text", True)
+        kwargs.setdefault("encoding", "utf-8")
         # print(f"kwargs:{kwargs}")
-        _result: CompletedProcess = subprocess.run(args_text, **kwargs)
+        _result: CompletedProcess = subprocess.run(args_text, **kwargs)  # noqa: PLW1510
         # if _result.returncode != 0 and _result.stderr:
         #    print(_result.stderr)
     except (OSError, Exception) as e:  # noqa: BLE001
@@ -100,7 +100,7 @@ async def async_subprocess(*args, **kwargs) -> bool:
         _status: bool = _proc.returncode == 0
         if not _status:
             _message_out(caller=_caller, status=_status, stdout=_stdout, stderr=_stderr)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         handle_fatal_error(_caller, e, raise_exit=False)
         _status: bool = False
     return _status

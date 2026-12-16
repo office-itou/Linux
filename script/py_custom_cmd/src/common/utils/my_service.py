@@ -52,6 +52,7 @@ def daemon_reload() -> bool:
             ["systemctl", "daemon-reload"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            check=False,
         )
         return True
     except (OSError, Exception) as e:  # noqa: BLE001
@@ -67,7 +68,10 @@ def is_service_enabled(srvc_name: str) -> bool | None:
         # --- is active -------------------------------------------------------
         _is_enabled_cmd = ["systemctl", "is-enabled", srvc_name]
         _res_enabled = subprocess.run(
-            _is_enabled_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            _is_enabled_cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
         )
         return bool(_res_enabled.returncode == 0)
     except (OSError, Exception) as e:  # noqa: BLE001
@@ -83,7 +87,10 @@ def is_service_active(srvc_name: str) -> bool | None:
         # --- is active -------------------------------------------------------
         _is_active_cmd = ["systemctl", "is-active", srvc_name]
         _res_active = subprocess.run(
-            _is_active_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            _is_active_cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
         )
         return bool(_res_active.returncode == 0)
     except (OSError, Exception) as e:  # noqa: BLE001
@@ -108,7 +115,10 @@ def restart_service(srvc_name: str) -> bool | None:
         message_info(_caller, f"{'restart':<10}:{srvc_name}", omit=True)
         restart_cmd = ["systemctl", "restart", srvc_name]
         res_restart = subprocess.run(
-            restart_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            restart_cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
         )
         if res_restart.returncode == 0:
             message_info(_caller, f"{'success':<10}:{srvc_name}", omit=True)
@@ -137,11 +147,16 @@ def restart_user_service(srvc_name: str) -> bool | None:
             ["systemctl", "daemon-reload"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            check=False,
         )
         # --- ps --no-headers -C wireplumber -o user --------------------------
         _ps_cmd = ["ps", "--no-headers", "-C", _proc_name, "-o", "user"]
         _res_ps = subprocess.run(
-            _ps_cmd, text=True, capture_output=True, stderr=subprocess.DEVNULL
+            _ps_cmd,
+            text=True,
+            capture_output=True,
+            stderr=subprocess.DEVNULL,
+            check=False,
         )
         if _res_ps.returncode == 0:
             _users = set(_res_ps.stdout.splitlines())
@@ -158,7 +173,10 @@ def restart_user_service(srvc_name: str) -> bool | None:
                     srvc_name,
                 ]
                 res_restart = subprocess.run(
-                    restart_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                    restart_cmd,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
                 )
                 if res_restart.returncode == 0:
                     message_info(
@@ -190,7 +208,10 @@ def service_mask(srvc_list: list[str]) -> bool | None:
             message_info(_caller, f"{'mask':<10}:{_srvc_name}", omit=True)
             restart_cmd = ["systemctl", "--quiet", "--now", "mask", _srvc_name]
             res_restart = subprocess.run(
-                restart_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                restart_cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
             )
             if res_restart.returncode == 0:
                 message_info(_caller, f"{'success':<10}:{_srvc_name}", omit=True)

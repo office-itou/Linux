@@ -206,8 +206,8 @@ fixed address -->
     cd /var/admin/autoinst/
     echo "download/copy: [${__DIRS:-}]"
     case "${__DIRS:-}" in
-      http:*|https:*|ftp:*|tftp:*) curl -L -# -O -R -S "${__DIRS:-}/script/autoinst_cmd_early.sh";;
-      hd:sr0:*|cdrom|cdrom:*     ) cp -p "/mnt/install/repo/${__DIRS#*:/}/script/autoinst_cmd_early.sh" ./;;
+      http:*|https:*|ftp:*|tftp:*) curl -L -# -O -R -S "${__DIRS:-}/script/autoinst_cmd_early";;
+      hd:sr0:*|cdrom|cdrom:*     ) cp -p "/mnt/install/repo/${__DIRS#*:/}/script/autoinst_cmd_early" ./;;
       hd:*|dvd:*|cd:*            )
         if [[ -e /var/log/YaST2/y2start.log ]]; then
           while read -r __LINE
@@ -234,7 +234,7 @@ fixed address -->
           if [[ -n "${__DEVS:-}" ]] && [[ -e "/dev/${__DEVS}" ]]; then
             mkdir -p /media
             mount -r "/dev/${__DEVS}" /media
-            cp -p "/media/${__DIRS#*:/}/script/autoinst_cmd_early.sh" ./
+            cp -p "/media/${__DIRS#*:/}/script/autoinst_cmd_early" ./
             umount /media
           fi
         fi
@@ -245,12 +245,12 @@ fixed address -->
       smb:*                      ) echo "${__DIRS}";;
       nfs:*                      ) echo "${__DIRS}";;
       hmc                        ) echo "${__DIRS}";;
-      file:*|/*                  ) cp -p "${__DIRS#*:*//}/script/autoinst_cmd_early.sh" ./;;
+      file:*|/*                  ) cp -p "${__DIRS#*:*//}/script/autoinst_cmd_early" ./;;
       *) echo "${__DIRS:-}";;
     esac
-    if [[ -e ./autoinst_cmd_early.sh ]]; then
-      chmod +x ./autoinst_cmd_early.sh
-      ./autoinst_cmd_early.sh
+    if [[ -e ./autoinst_cmd_early ]]; then
+      chmod +x ./autoinst_cmd_early
+      ./autoinst_cmd_early
     fi
   } | tee -a /var/admin/autoinst/zzz_pre-scripts.sh.log 2>&1
 ]]>
@@ -308,7 +308,7 @@ fixed address -->
       export -p
     fi
     mount none -t devpts /dev/pts || true
-    /var/admin/autoinst/autoinst_cmd_late.sh
+    /var/admin/autoinst/autoinst_cmd_late
   } | tee -a "${__DIRS:-}"/zzz_chroot-scripts.sh.log 2>&1
 ]]>
         </source>

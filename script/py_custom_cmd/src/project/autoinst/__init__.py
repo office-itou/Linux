@@ -1,10 +1,10 @@
-"""Common Function Package: autoinst [generated: 2026/12/08 21:14:40 JST (+0900)]"""
+"""Common Function Package: autoinst [generated: 2026/12/16 00:01:28 JST (+0900)]"""
 
-# --- Python library ----------------------------------------------------------
+# --- Python library -----------------------------------------------------------
 import importlib  # noqa: E402
 
 
-# --- my library --------------------------------------------------------------
+# --- my library ---------------------------------------------------------------
 __all__ = [
     "ConfigurationData",
     "InfoConfiguration",
@@ -20,6 +20,7 @@ __all__ = [
     "get_range_ipv4",
     "get_range_ipv6",
     "get_range_link",
+    "initialize",
     "mkdir_share",
     "mkdir_share_change_file_mode",
     "mkdir_share_create_directory",
@@ -51,7 +52,10 @@ __all__ = [
     "setup_module_ipxe",
     "setup_nbd",
     "setup_netman",
+    "setup_netman_devname",
+    "setup_netman_no_devname",
     "setup_netplan",
+    "setup_network_interfaces",
     "setup_nfs",
     "setup_resolv",
     "setup_samba",
@@ -84,6 +88,7 @@ _MODULE_MAP = {
     "get_range_ipv4": ".autoinst_fn_setup_network",
     "get_range_ipv6": ".autoinst_fn_setup_network",
     "get_range_link": ".autoinst_fn_setup_network",
+    "initialize": ".autoinst_fn_initialize",
     "mkdir_share": ".autoinst_fn_mkdir_share",
     "mkdir_share_change_file_mode": ".autoinst_fn_mkdir_share",
     "mkdir_share_create_directory": ".autoinst_fn_mkdir_share",
@@ -115,7 +120,10 @@ _MODULE_MAP = {
     "setup_module_ipxe": ".autoinst_fn_setup_module_ipxe",
     "setup_nbd": ".autoinst_fn_setup_nbd",
     "setup_netman": ".autoinst_fn_setup_netman",
+    "setup_netman_devname": ".autoinst_fn_setup_netman",
+    "setup_netman_no_devname": ".autoinst_fn_setup_netman",
     "setup_netplan": ".autoinst_fn_setup_netplan",
+    "setup_network_interfaces": ".autoinst_fn_setup_network",
     "setup_nfs": ".autoinst_fn_setup_nfs",
     "setup_resolv": ".autoinst_fn_setup_resolv",
     "setup_samba": ".autoinst_fn_setup_samba",
@@ -135,7 +143,10 @@ _MODULE_MAP = {
 
 
 def __getattr__(name):
-    if name in _MODULE_MAP:
-        module = importlib.import_module(_MODULE_MAP[name], __name__)
-        return getattr(module, name)
+    try:
+        if name in _MODULE_MAP:
+            module = importlib.import_module(_MODULE_MAP[name], __name__)
+            return getattr(module, name)
+    except (OSError, Exception) as e:  # noqa: BLE001
+        pass
     raise AttributeError(f"module {__name__} has no attribute {name}")

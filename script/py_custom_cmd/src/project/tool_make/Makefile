@@ -71,7 +71,7 @@ LIBS_DIR     = $(SRC_DIR)/common
 UTILS_DIR    = $(LIBS_DIR)/utils
 SHARED_DIR   = $(LIBS_DIR)/shared
 CURRENT_DIR  = $(CURDIR)
-LIB_DIRS     = --paths $(CURRENT_DIR)
+LIB_DIRS     = --paths $(CURRENT_DIR):$(SHARED_DIR):$(SHARED_DIR)
 
 .PHONY: help install run build clean ruff-init path-init gen-make $(TARGET_EXES)
 
@@ -96,23 +96,12 @@ build: $(TARGET_EXES)
 # 🌟 ターゲットごとの個別最適化設定（自動挿入領域）
 # =============================================================================
 
-	# --- generate_hidden_imports.py (CUI Mode) ------------------------------------
-generate_hidden_imports                :IMPORT_PKGS        =\
-                                           --hidden-import="common.shared.my_func_init_comp" \
-                                           --hidden-import="common.utils.my_argument" \
-                                           --hidden-import="common.utils.my_colors" \
-                                           --hidden-import="common.utils.my_config" \
-                                           --hidden-import="common.utils.my_debug" \
-                                           --hidden-import="common.utils.my_error" \
-                                           --hidden-import="common.utils.my_language" \
-                                           --hidden-import="common.utils.my_mem_usage" \
-                                           --hidden-import="common.utils.my_message" \
-                                           --hidden-import="common.utils.my_string" \
-                                           --hidden-import="common.utils.my_time" \
-                                           --hidden-import="generate_hidden_imports"
-generate_hidden_imports                :ADD_DATA_FILE      =
-generate_hidden_imports                :BUILD_WINTYPE      =CFG_CUI
-generate_hidden_imports                :EXCLUDE_PKGS       =$(EXCLUDE_CUI)
+	# --- generate_hidden_imports.py (CUI Mode) --------------------------------------
+generate_hidden_imports                  :   IMPORT_PKGS     = \
+                                                --hidden-import="generate_hidden_imports"
+generate_hidden_imports                  :   ADD_DATA_FILE   =
+generate_hidden_imports                  :   BUILD_WINTYPE   = $(CFG_CUI)
+generate_hidden_imports                  :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
 
 
 # =============================================================================

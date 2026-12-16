@@ -68,7 +68,7 @@
 	# --- working directory ---------------------------------------------------
 	declare -r    _DIRS_WTOP="${_SUDO_HOME:-"${TMPDIR:-"/tmp"}"}/.workdirs"
 	mkdir -p   "${_DIRS_WTOP}"
-	chown "${_SUDO_USER:?}": "${_DIRS_WTOP}"
+	chown "${_SUDO_USER:?}": "${_DIRS_WTOP}" || true
 
 	# --- temporary directory -------------------------------------------------
 	declare       _DIRS_TEMP=""			# local
@@ -1268,14 +1268,14 @@ function fnMk_symlink_dir() {
 		"${_DIRS_CTNR:?}" \
 		"${_DIRS_CHRT:?}"
 	# --- change file mode ----------------------------------------------------
-	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_SAMB}/"
-	chmod -R 2770 "${_DIRS_SAMB}/"
-	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_CONF}/"
-	chmod -R 2775 "${_DIRS_CONF}/"
-	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_ISOS}/"
-	chmod -R 2775 "${_DIRS_ISOS}/"
-	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_RMAK}/"
-	chmod -R 2775 "${_DIRS_RMAK}/"
+	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_SAMB}/" || true
+	chmod -R 2770 "${_DIRS_SAMB}/" || true
+	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_CONF}/" || true
+	chmod -R 2775 "${_DIRS_CONF}/" || true
+	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_ISOS}/" || true
+	chmod -R 2775 "${_DIRS_ISOS}/" || true
+	chown -R "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_RMAK}/" || true
+	chmod -R 2775 "${_DIRS_RMAK}/" || true
 	# --- create symbolic link ------------------------------------------------
 	[[ ! -h "${_DIRS_HTML:?}/${_DIRS_CONF##*/}"               ]] && ln -s "${_DIRS_CONF#"${_DIRS_TGET:-}"}" "${_DIRS_HTML:?}/"
 	[[ ! -h "${_DIRS_HTML:?}/${_DIRS_IMGS##*/}"               ]] && ln -s "${_DIRS_IMGS#"${_DIRS_TGET:-}"}" "${_DIRS_HTML:?}/"
@@ -1453,9 +1453,10 @@ function fnMk_preconf_preseed() {
 	cp --backup "${_PATH_SEDD}" "${__TGET_PATH}"
 	# --- server or desktop ---------------------------------------------------
 	case "${__TGET_PATH}" in
-		*_desktop_old*)		# 12
-			sed -i "${__TGET_PATH}"                                             \
-			    -e '\%^[ \t]*d-i[ \t]\+pkgsel/include[ \t]\+%,\%^#.*[^\\]$% { ' \
+		# 11.0 - 12.0
+		*-11.0_desktop* | \
+		*-12.0_desktop* )
+			sed -e '\%^[ \t]*d-i[ \t]\+pkgsel/include[ \t]\+%,\%^#.*[^\\]$% { ' \
 			    -e '/^[^#].*[^\\]$/ s/$/ \\/g'                                  \
 			    -e 's/^#/ /g'                                                   \
 			    -e 's/[ \t]adwaita-icon-theme-legacy[ \t]//'                    \
@@ -1463,14 +1464,22 @@ function fnMk_preconf_preseed() {
 			    -e 's/[ \t]gnome-classic-xsession[ \t]//'                       \
 			    -e 's/connman/network-manager/'                                 \
 			    -e 's/^[ \t]*\\$//g'                                            \
-			    -e '/^$/d                                                   } '
+			    -e '/^$/d                                                   } ' \
+			  "${__TGET_PATH}"                                                  \
+			> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
-		*_desktop*)			# 13
-			sed -i "${__TGET_PATH}"                                             \
-			    -e '\%^[ \t]*d-i[ \t]\+pkgsel/include[ \t]\+%,\%^#.*[^\\]$% { ' \
+		# 13.0 -
+		*_desktop*)
+			sed -e '\%^[ \t]*d-i[ \t]\+pkgsel/include[ \t]\+%,\%^#.*[^\\]$% { ' \
 			    -e '/^[^#].*[^\\]$/ s/$/ \\/g'                                  \
 			    -e 's/^#/ /g'                                                   \
-			    -e 's/connman/network-manager/                              } '
+			    -e 's/connman/network-manager/                              } ' \
+				  "${__TGET_PATH}"                                              \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 		*)	;;
 	esac
@@ -1478,8 +1487,8 @@ function fnMk_preconf_preseed() {
 	__REAL="$(realpath "${__TGET_PATH}")"
 	__DIRS="$(fnDirname "${__TGET_PATH}")"
 	__OWNR="${__DIRS:+"$(stat -c '%U' "${__DIRS}")"}"
-	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}"
-	chmod ugo+r-x,ug+w "${__TGET_PATH}"
+	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}" || true
+	chmod ugo+r-x,ug+w "${__TGET_PATH}" || true
 	unset __REAL __DIRS __OWNR
 #	unset __TGET_PATH
 }
@@ -1503,23 +1512,47 @@ function fnMk_preconf_nocloud() {
 	cp --backup "${_PATH_CLUD}" "${__TGET_PATH}"
 	# --- server or desktop ---------------------------------------------------
 	case "${__TGET_PATH}" in
-		*_server_oldold/*) ;;	# 20.04 - 23.10
-		*_server_old/*)    ;;	# 24.04 - 25.10
-		*_server/*)        ;;	# 26.04 -
-		*_desktop_old/*)		# 24.04 - 25.10
-			sed -i "${__TGET_PATH}"                       \
-			    -e '/^[ \t]*packages:$/,/^#[ \]\+-\+$/ {' \
+		# 20.04 - 23.10
+		*-20.04_server/* | \
+		*-20.10_server/* | \
+		*-21.04_server/* | \
+		*-21.10_server/* | \
+		*-22.04_server/* | \
+		*-22.10_server/* | \
+		*-23.04_server/* | \
+		*-23.10_server/* ) ;;
+		# 24.04 - 25.10
+		*-24.04_server/* | \
+		*-24.10_server/* | \
+		*-25.04_server/* | \
+		*-25.10_server/* ) ;;
+		# 26.04 -
+		*_server/*       ) ;;
+		# 24.04 - 25.10
+		*-24.04_desktop/* | \
+		*-24.10_desktop/* | \
+		*-25.04_desktop/* | \
+		*-25.10_desktop/* )
+			sed -e '/^[ \t]*packages:$/,/^#[ \]\+-\+$/ {' \
 			    -e '/^#[ \t]*-\+$/! s/^#/ /g           }' \
 			    -e '/^#[ \t]*snaps:$/,/^#[ \]\+-\+$/   {' \
-			    -e '/^#[ \t]*-\+$/! s/^#/ /g           }'
+			    -e '/^#[ \t]*-\+$/! s/^#/ /g           }' \
+				  "${__TGET_PATH}"                        \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
-		*_desktop/*)			# 26.04 -
-			sed -i "${__TGET_PATH}"                       \
-			    -e '/^[ \t]*packages:$/,/^#[ \]\+-\+$/ {' \
+		# 26.04 -
+		*_desktop/*       )
+			sed -e '/^[ \t]*packages:$/,/^#[ \]\+-\+$/ {' \
 			    -e '/^#[ \t]*-\+$/! s/^#/ /g            ' \
 			    -e '/^[ \t]*-[ \t]*.*mozc/ s/^ /#/     }' \
 			    -e '/^#[ \t]*snaps:$/,/^#[ \]\+-\+$/   {' \
-			    -e '/^#[ \t]*-\+$/! s/^#/ /g           }'
+			    -e '/^#[ \t]*-\+$/! s/^#/ /g           }' \
+				  "${__TGET_PATH}"                        \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 		*)	;;
 	esac
@@ -1532,8 +1565,8 @@ function fnMk_preconf_nocloud() {
 	__REAL="$(realpath "${__TGET_PATH}")"
 	__DIRS="$(fnDirname "${__TGET_PATH}")"
 	__OWNR="${__DIRS:+"$(stat -c '%U' "${__DIRS}")"}"
-	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}"
-	chmod ugo+r-x,ug+w "${__TGET_PATH%/*}"/*
+	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}" || true
+	chmod ugo+r-x,ug+w "${__TGET_PATH%/*}"/* || true
 	unset __REAL __DIRS __OWNR
 #	unset __TGET_PATH
 }
@@ -1572,108 +1605,150 @@ function fnMk_preconf_kickstart() {
 	__STRM="${__STRM#"${__STRM%%[^-]*}"}"
 	__ADDR="${_SRVR_PROT:+"${_SRVR_PROT}:/"}/${_SRVR_ADDR:?}/${_DIRS_IMGS##*/}"
 	# --- initializing the settings -------------------------------------------
-	sed -i "${__TGET_PATH}"                     \
-	    -e '/^cdrom$/      s/^/#/             ' \
+	sed -e '/^cdrom$/      s/^/#/             ' \
 	    -e '/^url[ \t]\+/  s/^/#/g            ' \
 	    -e '/^repo[ \t]\+/ s/^/#/g            ' \
 	    -e "s/:_HOST_NAME_:/${__NAME}/        " \
 	    -e "s%:_WEBS_ADDR_:%${__ADDR}%g       " \
-	    -e "s%:_DISTRO_:%${__NAME}-${__NUMS}%g"
+	    -e "s%:_DISTRO_:%${__NAME}-${__NUMS}%g" \
+	  "${__TGET_PATH}"                          \
+	> "${__TGET_PATH}.temp"
+	cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+	rm -f "${__TGET_PATH}.temp"
 	# --- cdrom, repository ---------------------------------------------------
 	__WORK="${__NUMS}${__STRM:+"-${__STRM}"}"
-	sed -i "${__TGET_PATH}"                 \
-		-e "/^#.*(${__SECT}).*$/,/^$/   { " \
+	sed -e "/^#.*(${__SECT}).*$/,/^$/   { " \
 		-e "s/\$releasever/${__WORK}/g    " \
 		-e "s/\$basearch/${__ARCH}/g      " \
-		-e "s/\$stream/${__WORK}/g      } "
+		-e "s/\$stream/${__WORK}/g      } " \
+	  "${__TGET_PATH}"                      \
+	> "${__TGET_PATH}.temp"
+	cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+	rm -f "${__TGET_PATH}.temp"
 	case "${__TGET_PATH}" in
-		*_fedora*)	# --- cdrom install ---------------------------------------
-			sed -i "${__TGET_PATH}"                 \
-			    -e '/^#cdrom$/ s/^#//             ' \
+		# --- cdrom install ---------------------------------------------------
+		*_fedora*)
+			sed -e '/^#cdrom$/ s/^#//             ' \
 			    -e "/^#.*(${__SECT}).*$/,/^$/   { " \
 			    -e '/^#url[ \t]\+/  s/^#//g       ' \
 			    -e '/^#repo[ \t]\+/             { ' \
-			    -e '/Everything/    s/^#//g     }}'
+			    -e '/Everything/    s/^#//g     }}' \
+				  "${__TGET_PATH}"                  \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
-		*_dvd*)		# --- cdrom install ---------------------------------------
-			sed -i "${__TGET_PATH}"                 \
-			    -e '/^#cdrom$/ s/^#//             ' \
+		# --- cdrom install ---------------------------------------------------
+		*_dvd*)
+			sed -e '/^#cdrom$/ s/^#//             ' \
 			    -e "/^#.*(${__SECT}).*$/,/^$/   { " \
 			    -e '/^url[ \t]\+/   s/^/#/g       ' \
 			    -e '/^repo[ \t]\+/              { ' \
-			    -e '/MyAppStream/   s/^/#/g     }}'
+			    -e '/MyAppStream/   s/^/#/g     }}' \
+				  "${__TGET_PATH}"                  \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
-		*_net*)		# --- network install -------------------------------------
-			sed -i "${__TGET_PATH}"                 \
-			    -e '/^cdrom$/ s/^/#/              ' \
+		# --- network install -------------------------------------------------
+		*_net*)
+			sed -e '/^cdrom$/ s/^/#/              ' \
 			    -e "/^#.*(${__SECT}).*$/,/^$/   { " \
 			    -e '/^#url[ \t]\+/  s/^#//g       ' \
 			    -e '/^#repo[ \t]\+/             { ' \
-			    -e '/MyAppStream/   s/^#//g     }}'
+			    -e '/MyAppStream/   s/^#//g     }}' \
+				  "${__TGET_PATH}"                  \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
-		*_web*)		# --- network install [ for pxeboot ] ---------------------
-			sed -i "${__TGET_PATH}"                 \
-			    -e '/^cdrom$/ s/^/#/              ' \
+		# --- network install [ for pxeboot ] ---------------------------------
+		*_web*)
+			sed -e '/^cdrom$/ s/^/#/              ' \
 			    -e '/^#.*(web address).*$/,/^$/ { ' \
 			    -e '/^#url[ \t]\+/  s/^#//g       ' \
 			    -e '/^#repo[ \t]\+/             { ' \
-			    -e '/MyAppStream/   s/^#//g     }}'
+			    -e '/MyAppStream/   s/^#//g     }}' \
+				  "${__TGET_PATH}"                  \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 		*)	;;
 	esac
 	case "${__TGET_PATH}" in
-		*_fedora*_dvd*) ;; # --- cdrom install --------------------------------
-		*_fedora*     )    # --- network install ------------------------------
-			sed -i "${__TGET_PATH}"                 \
-			    -e '/^cdrom$/ s/^/#/              '
+		# --- cdrom install ---------------------------------------------------
+		*_fedora*_dvd*) ;;
+		# --- network install -------------------------------------------------
+		*_fedora*     )
+			sed -e '/^cdrom$/ s/^/#/              ' \
+				  "${__TGET_PATH}"                  \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 		*)	;;
 	esac
 	# --- epel ----------------------------------------------------------------
 	case "${__TGET_PATH}" in
 		*_fedora*)
-			sed -i "${__TGET_PATH}"                 \
-			    -e '/%packages/,/%end/          { ' \
+			sed -e '/%packages/,/%end/          { ' \
 			    -e '/^epel-release/      s/^/#/   ' \
-			    -e '/^systemd-timesyncd/ s/^/#/ } '
+			    -e '/^systemd-timesyncd/ s/^/#/ } ' \
+				  "${__TGET_PATH}"                  \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 		*)
-			sed -i "${__TGET_PATH}"                 \
-			    -e '/^#.*(EPEL).*$/,/^$/        { ' \
+			sed -e '/^#.*(EPEL).*$/,/^$/        { ' \
 			    -e '/^#url[ \t]\+/  s/^#//g       ' \
 			    -e '/^#repo[ \t]\+/ s/^#//g       ' \
 			    -e "s/\$releasever/${__NUMS}/g    " \
 			    -e "s/\$basearch/${__ARCH}/g      " \
-			    -e "s/\$stream/${__NUMS}/g      } "
+			    -e "s/\$stream/${__NUMS}/g      } " \
+				  "${__TGET_PATH}"                  \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 	esac
 	# --- desktop -------------------------------------------------------------
 	cp --backup "${__TGET_PATH}" "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"
-	sed -i "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}" \
-	    -e '/%packages/,/%end/                         {' \
-	    -e '/#@.*-desktop/,/^[^#]/ s/^#//g             }'
+	sed -e '/%packages/,/%end/                         {' \
+	    -e '/#@.*-desktop/,/^[^#]/ s/^#//g             }' \
+		  "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"  \
+		> "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp"
+		cp --preserve=timestamps "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp" "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"
+		rm -f "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp"
 	case "${__NUMS}" in
 		[1-9])
-			sed -i "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"    \
-			    -e '/%packages/,/%end/                            {' \
+			sed -e '/%packages/,/%end/                            {' \
 			    -e '/^google-noto-sans-cjk-vf-fonts$/      s/^/#/g ' \
 			    -e '/^google-noto-sans-mono-cjk-vf-fonts$/ s/^/#/g ' \
 			    -e '/^google-noto-sans-vf-fonts$/          s/^/#/g ' \
 			    -e '/^google-noto-serif-cjk-vf-fonts$/     s/^/#/g ' \
-			    -e '/^realtek-firmware$/                   s/^/#/g}'
+			    -e '/^realtek-firmware$/                   s/^/#/g}' \
+				  "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"     \
+				> "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp"
+			cp --preserve=timestamps "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp" "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"
+			rm -f "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp"
 			;;
 		*    )
-			sed -i "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}" \
-			    -e '/%packages/,/%end/                         {' \
-			    -e '/^kpipewire$/ s/^/#/g                      }'
+			sed -e '/%packages/,/%end/                         {' \
+			    -e '/^kpipewire$/ s/^/#/g                      }' \
+				  "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"  \
+				> "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp"
+			cp --preserve=timestamps "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp" "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"
+			rm -f "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}.temp"
 			;;
 	esac
 	# -------------------------------------------------------------------------
 	__REAL="$(realpath "${__TGET_PATH}")"
 	__DIRS="$(fnDirname "${__TGET_PATH}")"
 	__OWNR="${__DIRS:+"$(stat -c '%U' "${__DIRS}")"}"
-	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}"
-	chmod ugo+r-x,ug+w "${__TGET_PATH}" "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}"
+	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}" || true
+	chmod ugo+r-x,ug+w "${__TGET_PATH}" "${__TGET_PATH%.*}_desktop.${__TGET_PATH##*.}" || true
 	unset __VERS __NUMS __NAME __SECT __ADDR __WORK __REAL __DIRS __OWNR
 }
 
@@ -1703,19 +1778,24 @@ function fnMk_preconf_autoyast() {
 	case "${__TGET_PATH}" in
 		*_web*|\
 		*_dvd*)
-			sed -i "${__TGET_PATH}"                                   \
-			    -e '/<image_installation t="boolean">/ s/false/true/'
+			sed -e '/<image_installation t="boolean">/ s/false/true/' \
+				  "${__TGET_PATH}"                                    \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 		*)
-			sed -i "${__TGET_PATH}"                                   \
-			    -e '/<image_installation t="boolean">/ s/true/false/'
+			sed -e '/<image_installation t="boolean">/ s/true/false/' \
+				  "${__TGET_PATH}"                                    \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 	esac
 	# --- by version ----------------------------------------------------------
 	case "${__TGET_PATH}" in
 		*tumbleweed*)
-			sed -i "${__TGET_PATH}"                                    \
-			    -e '\%<add_on_products .*>%,\%</add_on_products>%  { ' \
+			sed -e '\%<add_on_products .*>%,\%</add_on_products>%  { ' \
 			    -e '/<!-- tumbleweed/,/tumbleweed -->/             { ' \
 			    -e '/<!-- tumbleweed$/ s/$/ -->/g                  } ' \
 			    -e '/^tumbleweed -->/  s/^/<!-- /g                 } ' \
@@ -1723,11 +1803,14 @@ function fnMk_preconf_autoyast() {
 			    -e '/<!-- tumbleweed/,/tumbleweed -->/             { ' \
 			    -e '/<!-- tumbleweed$/ s/$/ -->/g                  } ' \
 			    -e '/^tumbleweed -->/  s/^/<!-- /g                 } ' \
-			    -e 's%\(<product>\).*\(</product>\)%\1openSUSE\2%    '
+			    -e 's%\(<product>\).*\(</product>\)%\1openSUSE\2%    ' \
+				  "${__TGET_PATH}"                                     \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 		*           )
-			sed -i "${__TGET_PATH}"                                          \
-			    -e '\%<add_on_products .*>%,\%</add_on_products>%        { ' \
+			sed -e '\%<add_on_products .*>%,\%</add_on_products>%        { ' \
 			    -e '/<!-- leap/,/leap -->/                               { ' \
 			    -e "/<media_url>/ s%/\(leap\)/[0-9.]\+/%/\1/${__NUMS}/%g   " \
 			    -e '/<!-- leap$/ s/$/ -->/g                              } ' \
@@ -1736,7 +1819,11 @@ function fnMk_preconf_autoyast() {
 			    -e '/<!-- leap/,/leap -->/                               { ' \
 			    -e '/<!-- leap$/ s/$/ -->/g                              } ' \
 			    -e '/^leap -->/  s/^/<!-- /g                             } ' \
-			    -e 's%\(<product>\).*\(</product>\)%\1Leap\2%              '
+			    -e 's%\(<product>\).*\(</product>\)%\1Leap\2%              ' \
+				  "${__TGET_PATH}"                                           \
+				> "${__TGET_PATH}.temp"
+			cp --preserve=timestamps "${__TGET_PATH}.temp" "${__TGET_PATH}"
+			rm -f "${__TGET_PATH}.temp"
 			;;
 	esac
 	# --- desktop -------------------------------------------------------------
@@ -1750,8 +1837,8 @@ function fnMk_preconf_autoyast() {
 	__REAL="$(realpath "${__TGET_PATH}")"
 	__DIRS="$(fnDirname "${__TGET_PATH}")"
 	__OWNR="${__DIRS:+"$(stat -c '%U' "${__DIRS}")"}"
-	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}"
-	chmod ugo+r-x,ug+w "${__TGET_PATH}"
+	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}" || true
+	chmod ugo+r-x,ug+w "${__TGET_PATH}" || true
 	unset __VERS __NUMS __WORK __REAL __DIRS __OWNR
 }
 
@@ -1875,8 +1962,8 @@ function fnMk_preconf_agama() {
 	__REAL="$(realpath "${__TGET_PATH}")"
 	__DIRS="$(fnDirname "${__TGET_PATH}")"
 	__OWNR="${__DIRS:+"$(stat -c '%U' "${__DIRS}")"}"
-	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}"
-	chmod ugo+r-x,ug+w "${__TGET_PATH}" "${__WORK}"
+	chown "${__OWNR:-"${_SAMB_USER}"}" "${__TGET_PATH}" || true
+	chmod ugo+r-x,ug+w "${__TGET_PATH}" "${__WORK}" || true
 	unset __VERS __NUMS __PDCT __PDID __WORK __REAL __DIRS __OWNR
 }
 
@@ -3926,8 +4013,8 @@ function fnMk_isofile_conf() {
 			*/script/*   )
 				printf "\033[m%-8s: %s\033[m\n" "copy" "${__FILE}"
 				mkdir -p "${__DEST:?}"
-				cp --preserve=timestamps "${__PATH}" "${__DEST}"
-				chmod ugo+rx-w "${__DEST}/${__BASE}"
+				cp --preserve=timestamps "${__PATH}" "${__DEST}" || true
+				chmod ugo+rx-w "${__DEST}/${__BASE}" || true
 				;;
 			*/agama/*    | \
 			*/autoyast/* | \
@@ -3948,10 +4035,10 @@ function fnMk_isofile_conf() {
 					mkdir -p "${__DEST:?}"
 					if [[ -d "${__SRCS:?}"/. ]]; then
 						cp -R --preserve=timestamps "${__SRCS}" "${__DEST}"
-						find "${__DEST}/${__SRCS##*/}" -type f -exec chmod ugo+r-xw {} \;
+						find "${__DEST}/${__SRCS##*/}" -type f -exec chmod ugo+r-xw {} \; || true
 					else
 						cp --preserve=timestamps "${__SRCS}" "${__DEST}"
-						chmod ugo+r-xw "${__DEST}/${__SRCS##*/}"
+						chmod ugo+r-xw "${__DEST}/${__SRCS##*/}" || true
 					fi
 				done
 				;;
@@ -4661,8 +4748,8 @@ function fnMk_xorrisofs() {
 				__REAL="$(realpath "${__FILE_ISOS}")"
 				__DIRS="$(fnDirname "${__FILE_ISOS}")"
 				__OWNR="${__DIRS:+"$(stat -c '%U' "${__DIRS}")"}"
-				chown "${__OWNR:-"${_SAMB_USER}"}" "${__FILE_ISOS}"
-				chmod ugo+r-x,ug+w "${__FILE_ISOS}"
+				chown "${__OWNR:-"${_SAMB_USER}"}" "${__FILE_ISOS}" || true
+				chmod ugo+r-x,ug+w "${__FILE_ISOS}" || true
 				ls -lh "${__FILE_ISOS}"
 				printf "\033[m\033[42m%20.20s: %s\033[m\n" "complete" "${__FILE_ISOS}" 1>&2
 			fi
@@ -4906,7 +4993,7 @@ function fnMk_isofile() {
 									[[ -d "${__DIRD}/main/." ]] && __DIRD+="/main"
 									# --- copying files for automatic installation
 									cp --preserve=timestamps -R "${__DMRG}/${_DIRS_CONF#"${_DIRS_SHAR}"}" "${__DIRD:?}"
-									chmod ugo+r-xw "${__DIRD:?}${_DIRS_CONF#"${_DIRS_SHAR}"}/${_DIRS_SHEL#"${_DIRS_CONF:-}"/}"/*
+									chmod ugo+r-xw "${__DIRD:?}${_DIRS_CONF#"${_DIRS_SHAR}"}/${_DIRS_SHEL#"${_DIRS_CONF:-}"/}"/* || true
 									# --- rebuilding initrd -------------------
 									__FIRD="${__FIRD%/*}/${_MINI_IRAM}"
 									pushd "${__DIRD}" > /dev/null || exit

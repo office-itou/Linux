@@ -27,7 +27,7 @@ def file_backup(info_syst, orig_path: Path, mode: str = None) -> None:
         if not orig_path.exists():
             message_info(_caller, f"{'caution':<10}:not exist:{orig_path}", omit=True)
             orig_path.parent.mkdir(parents=True, exist_ok=True)
-            _real_path = orig_path.resolve()
+            _real_path: Path = orig_path.resolve()
             if not _real_path.exists():
                 _real_path.parent.mkdir(parents=True, exist_ok=True)
             orig_path.write_text("", encoding="utf-8")
@@ -54,7 +54,7 @@ def file_backup(info_syst, orig_path: Path, mode: str = None) -> None:
         message_info(
             _caller, f"{'cpy backup':<10}:{orig_path} -> {_back_path}", omit=True
         )
-        shutil.copy2(orig_path, _back_path)
+        shutil.copy2(src=orig_path, dst=_back_path, follow_symlinks=False)
         message_info(_caller, f"{'info':<10}:cp backup complete", omit=True)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
@@ -68,7 +68,9 @@ def file_origin(info_syst, orig_path: Path) -> None:
     try:
         message_info(_caller, f"{'info':<10}:cp origin start", omit=True)
         _orig_file: str = str(delpath(base=_tget_path, path=orig_path))
-        _back_path: Path = _data.orig_path / _orig_file.lstrip("/")
+        _back_path: Path = addpath(
+            base=_tget_path, path=_data.orig_path / _orig_file.lstrip("/")
+        )
         if not _back_path.exists():
             message_info(_caller, f"{'caution':<10}:not exist:{_back_path}", omit=True)
             _back_path.parent.mkdir(parents=True, exist_ok=True)

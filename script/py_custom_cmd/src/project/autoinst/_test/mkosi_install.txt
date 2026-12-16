@@ -1,0 +1,8 @@
+# https://github.com/systemd/mkosi
+sudo bash -c "
+git clone https://github.com/systemd/mkosi
+ln -s $PWD/mkosi/bin/mkosi /usr/local/bin/mkosi
+ln -s $PWD/mkosi/bin/mkosi-addon /usr/local/bin/mkosi-addon
+ln -s $PWD/mkosi/bin/mkosi-initrd /usr/local/bin/mkosi-initrd
+ln -s $PWD/mkosi/bin/mkosi-sandbox /usr/local/bin/mkosi-sandbox
+"

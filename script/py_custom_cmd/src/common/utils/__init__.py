@@ -1,10 +1,10 @@
-"""Common Function Package: utils [generated: 2026/12/08 21:14:40 JST (+0900)]"""
+"""Common Function Package: utils [generated: 2026/12/16 00:01:34 JST (+0900)]"""
 
-# --- Python library ----------------------------------------------------------
+# --- Python library -----------------------------------------------------------
 import importlib  # noqa: E402
 
 
-# --- my library --------------------------------------------------------------
+# --- my library ---------------------------------------------------------------
 __all__ = [
     "gui_log_windows",
     "infosystem",
@@ -70,6 +70,7 @@ __all__ = [
     "get_volume_label",
     "get_volume_uuid",
     "handle_fatal_error",
+    "initialize",
     "ipv4_addr",
     "ipv4_lower",
     "ipv4_mask",
@@ -103,6 +104,9 @@ __all__ = [
     "message_out",
     "message_start",
     "message_warn",
+    "netman_connection_name",
+    "netman_connection_uuid",
+    "netman_version",
     "omit_middle",
     "parse_ugo_to_stat",
     "print_peak_memory",
@@ -182,6 +186,7 @@ _MODULE_MAP = {
     "get_volume_label": ".my_infofile",
     "get_volume_uuid": ".my_infofile",
     "handle_fatal_error": ".my_error",
+    "initialize": ".my_tools",
     "ipv4_addr": ".my_infonet",
     "ipv4_lower": ".my_infonet",
     "ipv4_mask": ".my_infonet",
@@ -215,6 +220,9 @@ _MODULE_MAP = {
     "message_out": ".my_message",
     "message_start": ".my_message",
     "message_warn": ".my_message",
+    "netman_connection_name": ".my_infonet",
+    "netman_connection_uuid": ".my_infonet",
+    "netman_version": ".my_infonet",
     "omit_middle": ".my_string",
     "parse_ugo_to_stat": ".my_path",
     "print_peak_memory": ".my_mem_usage",
@@ -231,7 +239,10 @@ _MODULE_MAP = {
 
 
 def __getattr__(name):
-    if name in _MODULE_MAP:
-        module = importlib.import_module(_MODULE_MAP[name], __name__)
-        return getattr(module, name)
+    try:
+        if name in _MODULE_MAP:
+            module = importlib.import_module(_MODULE_MAP[name], __name__)
+            return getattr(module, name)
+    except (OSError, Exception) as e:  # noqa: BLE001
+        pass
     raise AttributeError(f"module {__name__} has no attribute {name}")

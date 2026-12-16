@@ -95,7 +95,7 @@ iseq  ${ipv4mask} 255.255.255.254 && set ipv4cidr 31 ||
 iseq  ${ipv4mask} 255.255.255.255 && set ipv4cidr 32 ||
 isset ${ipv4cidr} || goto reset
 # --- network parameters ------------------------------------------------------
-iseq ${distribution} debian       && set nworkopt netcfg/disable_autoconfig=true netcfg/choose_interface=${ethrname} netcfg/get_hostname=${hostname} netcfg/get_ipaddress=${ipv4addr}/${ipv4cidr} netcfg/get_netmask=${ipv4mask} netcfg/get_gateway=${ipv4gway} netcfg/get_nameservers=${ipv4nsvr} ||
+iseq ${distribution} debian       && set nworkopt ip=off netcfg/disable_autoconfig=true netcfg/choose_interface=${ethrname} netcfg/get_hostname=${hostname} netcfg/get_ipaddress=${ipv4addr}/${ipv4cidr} netcfg/get_netmask=${ipv4mask} netcfg/get_gateway=${ipv4gway} netcfg/get_nameservers=${ipv4nsvr} ||
 iseq ${distribution} ubuntu       && set nworkopt ip=${ipv4addr}:${rootserv}:${ipv4gway}:${ipv4mask}:${hostname}:${ethrname}:static:${ipv4nsvr} ||
 iseq ${distribution} fedora       && set nworkopt ip=${ipv4addr}::${ipv4gway}:${ipv4mask}:${hostname}:${ethrname}:none,auto6 nameserver=${ipv4nsvr} ||
 iseq ${distribution} centos       && set nworkopt ip=${ipv4addr}::${ipv4gway}:${ipv4mask}:${hostname}:${ethrname}:none,auto6 nameserver=${ipv4nsvr} ||

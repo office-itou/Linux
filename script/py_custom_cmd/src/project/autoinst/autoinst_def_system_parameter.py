@@ -15,12 +15,9 @@ from common.utils import (
 # --- class and function ------------------------------------------------------
 @dataclass
 class SystemParameterData:
-    prog_path: Path = field(
-        default_factory=lambda: infosystem.program_path
-    )  # program name
-    prog_name: str = field(
-        default_factory=lambda: infosystem.program_name
-    )  # program name
+    # --- program name --------------------------------------------------------
+    prog_path: Path = field(default_factory=lambda: infosystem.program_path)
+    prog_name: str = field(default_factory=lambda: infosystem.program_name)
     # --- operation user ------------------------------------------------------
     user_name: str | None = os.getenv("USER", "")  # user name
     user_home: str | None = os.getenv("HOME", "")  # user home directory
@@ -30,6 +27,10 @@ class SystemParameterData:
     # --- debug ---------------------------------------------------------------
     dbgs_flag: bool | None = None  # debug flag
     dout_flag: bool | None = None  # debug out flag
+    # --- terminal ------------------------------------------------------------
+    tmil_flag: bool = field(default_factory=lambda: infosystem.terminal)
+    tmil_cols: int = field(default_factory=lambda: infosystem.columns)
+    tmil_rows: int = field(default_factory=lambda: infosystem.rows)
     # --- distribution --------------------------------------------------------
     dist_name: str | None = None  # distribution name (ex. debian)
     dist_vers: str | None = None  # version           (ex. testing)
@@ -114,6 +115,7 @@ class SystemParameterData:
         ]
     )
     # --- network parameter: input value  -------------------------------------
+    nwrk_nics: list[str] | None = None  # network devices
     nwrk_devs: str | None = None  # network device  (ex. ens160)
     nwrk_madr: str | None = None  # mac             (ex. 00:00:00:00:00:00)
     nwrk_fqdn: str | None = None  # hostname fqdn   (ex. sv-server.workgroup)

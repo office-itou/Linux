@@ -5,9 +5,9 @@ import os
 import re
 import shutil
 import struct
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
-from typing import Iterator
 
 # --- my library --------------------------------------------------------------
 # ruff: isort: of
@@ -36,7 +36,7 @@ def fread(src_path: Path, text: bool = True) -> str | bytes | None:
     """
     _caller = get_caller_name()
     try:
-        _src_path: Path = src_path.resolve()
+        _src_path: Path = src_path.resolve() if not src_path.is_symlink() else src_path
         _mode: str = "r" if text else "rb"
         _encoding: None | str = "utf-8" if text else None
         with open(_src_path, mode=_mode, encoding=_encoding, newline=None) as f_inp:
@@ -66,7 +66,7 @@ def fwrite(
     """
     _caller = get_caller_name()
     try:
-        _dest_path: Path = dest_path.resolve()
+        _dest_path: Path = dest_path.resolve() if not dest_path.is_symlink() else dest_path
         _mode: str = "a" if append and _dest_path.exists() else "w"
         if not text:
             _mode += "b"
@@ -104,12 +104,14 @@ def fcopy(src_path: Path, dest_path: Path, backup: bool = False) -> None:
     """
     _caller = get_caller_name()
     try:
-        _src_path: Path = src_path.resolve()
-        _dest_path: Path = dest_path.resolve()
+        _src_path: Path = src_path.resolve() if not src_path.is_symlink() else src_path
+        _dest_path: Path = (
+            dest_path.resolve() if not dest_path.is_symlink() else dest_path
+        )
         _dest_path.parent.mkdir(parents=True, exist_ok=True)
         if backup:
             fbackup(_dest_path)
-        shutil.copy2(_src_path, _dest_path)
+        shutil.copy2(_src_path, _dest_path, follow_symlinks=False)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
 
@@ -122,7 +124,7 @@ def fbackup(src_path: Path) -> None:
     """
     _caller = get_caller_name()
     try:
-        _src_path: Path = src_path.resolve()
+        _src_path: Path = src_path.resolve() if not src_path.is_symlink() else src_path
         if _src_path.exists() and _src_path.is_file():
             # --- backup ------------------------------------------------------
             _timestamp: str = datetime.now().astimezone().strftime("%Y%m%d%H%M%S_%f")

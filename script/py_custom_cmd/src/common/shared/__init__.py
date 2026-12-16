@@ -1,10 +1,16 @@
-"""Common Function Package: shared [generated: 2026/12/08 21:14:40 JST (+0900)]"""
+"""Common Function Package: shared [generated: 2026/12/16 00:01:34 JST (+0900)]"""
 
-# --- Python library ----------------------------------------------------------
+# ruff: isort: off
+from .my_func_check_root import check_root
+
+del check_root
+# ruff: isort: on
+
+# --- Python library -----------------------------------------------------------
 import importlib  # noqa: E402
 
 
-# --- my library --------------------------------------------------------------
+# --- my library ---------------------------------------------------------------
 __all__ = [
     "infosystem",
     "gui_log_windows",
@@ -75,7 +81,10 @@ _MODULE_MAP = {
 
 
 def __getattr__(name):
-    if name in _MODULE_MAP:
-        module = importlib.import_module(_MODULE_MAP[name], __name__)
-        return getattr(module, name)
+    try:
+        if name in _MODULE_MAP:
+            module = importlib.import_module(_MODULE_MAP[name], __name__)
+            return getattr(module, name)
+    except (OSError, Exception) as e:  # noqa: BLE001
+        pass
     raise AttributeError(f"module {__name__} has no attribute {name}")

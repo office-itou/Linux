@@ -10,7 +10,6 @@ from common.utils import (
     run_subprocess_stdout,
 )
 
-
 # =============================================================================
 #      :     Read     :    Write     :     Exec     :
 # User : stat.S_IRUSR : stat.S_IWUSR : stat.S_IXUSR :
@@ -113,7 +112,7 @@ def delpath(base: Path | None, path: Path | None) -> Path | None:
     _caller = get_caller_name()
     try:
         if isinstance(base, Path) and isinstance(path, Path):
-            return Path(path.relative_to(str(base))).resolve()
+            return Path(f"/{path.relative_to(base)}").resolve()
         if not isinstance(base, Path) and isinstance(path, Path):
             return Path(path).resolve()
         if isinstance(base, Path) and not isinstance(path, Path):

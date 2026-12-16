@@ -4,7 +4,6 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-
 # --- my library --------------------------------------------------------------
 # ruff: isort: off
 from common.shared import (

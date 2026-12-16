@@ -18,8 +18,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
 
 
 # --- class and function ------------------------------------------------------
@@ -39,18 +38,22 @@ def setup_apache(info_syst) -> None:
         _srvc_type: str = _srvc_name.split(".")[0]
         message_info(_caller, f"{'setup':<10}:{_srvc_type}", omit=True)
         # --- apache2.conf / httpd.conf ---------------------------------------
-        _conf_file: Path = Path(f"/etc/{_srvc_type}/sites-available/999-site.conf")
-        _conf_path: Path = addpath(base=_tget_path, path=_conf_file)
-        if _conf_path.exists():
-            file_backup(info_syst=info_syst, orig_path=_conf_path)
-            file_origin(info_syst=info_syst, orig_path=_conf_path)
+        _dflt_file: Path = Path(f"/etc/{_srvc_type}/sites-available/000-default.conf")
+        _dflt_path: Path = addpath(base=_tget_path, path=_dflt_file)
+        _site_file: Path = Path(f"/etc/{_srvc_type}/sites-available/999-site.conf")
+        _site_path: Path = addpath(base=_tget_path, path=_site_file)
+        if _dflt_path.exists():
+            file_backup(info_syst=info_syst, orig_path=_dflt_path)
+            file_backup(info_syst=info_syst, orig_path=_site_path)
+            file_origin(info_syst=info_syst, orig_path=_site_path)
             _envs_list = os.environ.copy()
             _envs_list["_DIRS_HTML"] = str(_data.html_path)
-            _envs_list["_CONF_PATH"] = str(_conf_path)
+            _envs_list["_DFLT_PATH"] = str(_dflt_path)
+            _envs_list["_SITE_PATH"] = str(_site_path)
             _shel_comd: str = r"""
-                sed -e 's%^\([ \t]\+DocumentRoot[ \t]\+\).*$%\1'"${_DIRS_HTML}"'%' \
-                    "${_CONF_PATH%/*}/000-default.conf"                            \
-                > "${_CONF_PATH:?}"
+                sed -e 's%^\([ \t]\+DocumentRoot[ \t]\+\).*$%\1'"${_DIRS_HTML}"'%'
+                  "${_DFLT_PATH:?}"
+                > "${_SITE_PATH:?}"
             """
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
@@ -62,19 +65,28 @@ def setup_apache(info_syst) -> None:
 				 	Require all granted
 				</Directory>
 			""")  # noqa: E101
-            fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
-            file_backup(info_syst=info_syst, orig_path=_srvc_path, mode="init")
+            fwrite(
+                dest_path=_site_path,
+                data=_writ_text,
+                text=True,
+                backup=False,
+                append=True,
+            )
+            file_backup(info_syst=info_syst, orig_path=_site_path, mode="init")
             # --- registration ------------------------------------------------
-            _envs_list["_CONF_FILE"] = str(_conf_file)
-            _shel_comd: str = r"""
-                a2dissite 000-default
-                a2ensite "${_CONF_FILE##*/}"
-            """
-            _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
-            if _result.returncode != 0 and _result.stderr:
-                print(_result.stderr)
+            if not info_syst.data.tget_chrt:
+                _envs_list = os.environ.copy()
+                _envs_list["_DFLT_PATH"] = str(_dflt_path.stem)
+                _envs_list["_SITE_PATH"] = str(_site_path.stem)
+                _shel_comd: str = r"""
+                    a2dissite "${_DFLT_PATH##*/}"
+                    a2ensite "${_SITE_PATH##*/}"
+                """
+                _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+                if _result.returncode != 0 and _result.stderr:
+                    print(_result.stderr)
         else:
-            _conf_file: Path = Path("/etc/{_srvc_type}/conf.d/site.conf")
+            _conf_file: Path = Path(f"/etc/{_srvc_type}/conf.d/site.conf")
             _conf_path: Path = addpath(base=_tget_path, path=_conf_file)
             file_backup(info_syst=info_syst, orig_path=_conf_path)
             file_origin(info_syst=info_syst, orig_path=_conf_path)

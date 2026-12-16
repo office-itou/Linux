@@ -25,11 +25,11 @@ from common.utils import (
 def get_conf_file(info_syst) -> None:
     _caller = get_caller_name()
     _tget_list: list[Path] = [
+        info_syst.data.seed_urls,
         info_syst.conf.path(key="PATH_ERLY"),
         info_syst.conf.path(key="PATH_LATE"),
         info_syst.conf.path(key="PATH_PART"),
         info_syst.conf.path(key="PATH_RUNS"),
-        info_syst.data.seed_path,
     ]
     message_info(_caller, f"{'seed url':<10}:{info_syst.data.seed_urls}", omit=True)
     _tget_urls = str(info_syst.data.seed_urls)
@@ -44,11 +44,14 @@ def get_conf_file(info_syst) -> None:
                     _pars = urlparse(str(_line))
                     if not _pars.scheme and Path(_pars.path).is_relative_to(_tops):
                         _list.append(f"{_addr}/{Path(_pars.path).relative_to(_tops)}")
+                    else:
+                        _list.append(_line)
                 if _list:
                     _tget_list = _list
     for _tget_path in _tget_list:
         if not _tget_path:
             continue
+        message_info(_caller, f"{'target':<10}:{_tget_path}", omit=True)
         _tget_urls = str(_tget_path)
         _tget_pars = urlparse(_tget_urls)
         _srcs_path: Path = Path(_tget_pars.path)
@@ -131,7 +134,7 @@ def get_conf_file(info_syst) -> None:
                             _os_info[_key] = _val.lower()
                     _seed_path: Path = _os_info.get("AutoYaST", None)
                     _yast_path: Path = _os_info.get("autoyast", None)
-                    _devs_path = f"/dev/${str(_seed_path / _yast_path)}"
+                    _devs_path = f"/dev/{str(_seed_path / _yast_path)}"
                     if _seed_path and _yast_path and _devs_path.exists():
                         _mntp_path: Path = Path("/media")
                         _mntp_path.parent.mkdir(parents=True, exist_ok=True)

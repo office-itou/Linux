@@ -36,15 +36,13 @@ def setup_firewalld_active(info_syst) -> None:
     # --- firewalld -----------------------------------------------------------
     _nwrk_devs: str = _data.nwrk_devs
     _fwal_zone: str = _data.fwal_zone
-    message_info(
-        _caller, f"{'sinfo':<10}:dev={_nwrk_devs},zone={_fwal_zone}", omit=True
-    )
+    message_info(_caller, f"{'info':<10}:dev={_nwrk_devs},zone={_fwal_zone}", omit=True)
     _ipv4_rang: str = get_range_ipv4(info_syst)
     _ipv6_rang: str = get_range_ipv6(info_syst, ipv6raw=True)
     _link_rang: str = get_range_link(info_syst, ipv6raw=True)
     # --- set default zone ----------------------------------------------------
     _shel_comd = rf"firewall-cmd --quiet --permanent --set-default-zone={_fwal_zone}"
-    _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+    _result: CompletedProcess = run_subprocess(_shel_comd)
     if _result.returncode != 0 and _result.stderr:
         print(_result.stderr)
     # --- change interface ----------------------------------------------------
@@ -53,7 +51,7 @@ def setup_firewalld_active(info_syst) -> None:
             firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
             --change-interface="{_nwrk_devs}"
         '''
-        _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+        _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
     # --- set firewall rule ---------------------------------------------------
@@ -70,7 +68,7 @@ def setup_firewalld_active(info_syst) -> None:
                 service name="{_name}"
                 accept'
             '''
-            _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+            _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
         # --- port ------------------------------------------------------------
@@ -83,7 +81,7 @@ def setup_firewalld_active(info_syst) -> None:
                 port="{_port.split("/")[0]}"
                 accept'
             '''
-            _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+            _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
         # --- ipv4: icmp ----------------------------------------------------------
@@ -94,7 +92,7 @@ def setup_firewalld_active(info_syst) -> None:
             protocol value="icmp"
             accept'
         '''
-        _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+        _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
         # --- ipv6: icmp ----------------------------------------------------------
@@ -105,7 +103,7 @@ def setup_firewalld_active(info_syst) -> None:
             protocol value="ipv6-icmp"
             accept'
         '''
-        _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+        _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
     # --- ipv4: tftp ----------------------------------------------------------
@@ -116,7 +114,7 @@ def setup_firewalld_active(info_syst) -> None:
         service name="tftp"
         accept'
     '''
-    _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+    _result: CompletedProcess = run_subprocess(_shel_comd)
     if _result.returncode != 0 and _result.stderr:
         print(_result.stderr)
     # --- ipv4: port ----------------------------------------------------------
@@ -127,12 +125,12 @@ def setup_firewalld_active(info_syst) -> None:
         port protocol="udp" port="67-68"
         accept'
     '''
-    _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+    _result: CompletedProcess = run_subprocess(_shel_comd)
     if _result.returncode != 0 and _result.stderr:
         print(_result.stderr)
     # --- reload --------------------------------------------------------------
     _shel_comd = r"firewall-cmd --quiet --reload"
-    _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+    _result: CompletedProcess = run_subprocess(_shel_comd)
     if _result.returncode != 0 and _result.stderr:
         print(_result.stderr)
 
@@ -148,9 +146,7 @@ def setup_firewalld_inactive(info_syst) -> None:
     # --- firewalld -----------------------------------------------------------
     _nwrk_devs: str = _data.nwrk_devs
     _fwal_zone: str = _data.fwal_zone
-    message_info(
-        _caller, f"{'sinfo':<10}:dev={_nwrk_devs},zone={_fwal_zone}", omit=True
-    )
+    message_info(_caller, f"{'info':<10}:dev={_nwrk_devs},zone={_fwal_zone}", omit=True)
     # --- ipv4 ----------------------------------------------------------------
     if _data.ipv4_uadr and _data.ipv4_prfx:
         _interface_ipv4 = IPv4Interface(f"{_data.ipv4_uadr}.0/{_data.ipv4_prfx}")
@@ -183,7 +179,7 @@ def setup_firewalld_inactive(info_syst) -> None:
     _link_rang = _interface_link.network
     # --- set default zone ----------------------------------------------------
     _shel_comd = rf"firewall-offline-cmd --quiet --set-default-zone={_fwal_zone}"
-    _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+    _result: CompletedProcess = run_subprocess(_shel_comd)
     if _result.returncode != 0 and _result.stderr:
         print(_result.stderr)
     # --- change interface ----------------------------------------------------
@@ -192,7 +188,7 @@ def setup_firewalld_inactive(info_syst) -> None:
             firewall-offline-cmd --quiet --zone="{_fwal_zone}"
             --change-interface="{_nwrk_devs}"
         '''
-        _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+        _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
     # --- set firewall rule ---------------------------------------------------
@@ -209,7 +205,7 @@ def setup_firewalld_inactive(info_syst) -> None:
                 service name="{_name}"
                 accept'
             '''
-            _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+            _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
         # --- port ------------------------------------------------------------
@@ -222,7 +218,7 @@ def setup_firewalld_inactive(info_syst) -> None:
                 port="{_port.split("/")[0]}"
                 accept'
             '''
-            _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+            _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
         # --- icmp ------------------------------------------------------------
@@ -233,7 +229,7 @@ def setup_firewalld_inactive(info_syst) -> None:
             protocol value="icmp"
             accept'
         '''
-        _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+        _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
     # --- ipv4: tftp ----------------------------------------------------------
@@ -244,7 +240,7 @@ def setup_firewalld_inactive(info_syst) -> None:
         service name="tftp"
         accept'
     '''
-    _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+    _result: CompletedProcess = run_subprocess(_shel_comd)
     if _result.returncode != 0 and _result.stderr:
         print(_result.stderr)
     # --- ipv4: port ----------------------------------------------------------
@@ -255,7 +251,7 @@ def setup_firewalld_inactive(info_syst) -> None:
         port protocol="udp" port="67-68"
         accept'
     '''
-    _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)
+    _result: CompletedProcess = run_subprocess(_shel_comd)
     if _result.returncode != 0 and _result.stderr:
         print(_result.stderr)
     # --- reload --------------------------------------------------------------

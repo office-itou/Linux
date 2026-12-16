@@ -9,9 +9,9 @@ from pathlib import Path
 from test_def_module import *
 from test_def_mylib import *
 from test_def_pylib import *
-from test_fn_print_infosys import print_infosys
 
 # --- import module -----------------------------------------------------------
+from test_fn_print_infosys import print_infosys
 from test_fn_print_path import print_path
 
 

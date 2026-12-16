@@ -1,3 +1,6 @@
+# --- python library ----------------------------------------------------------
+from pathlib import Path
+
 # --- my library --------------------------------------------------------------
 from common.utils import (
     IpAddressData,
@@ -27,6 +30,11 @@ def print_path(info_syst) -> None:
                 continue
             if isinstance(_fild_data, (NetworkIFData, IpAddressData)):
                 _print_sub(object=_fild_data, name=_fild_name)
+            elif isinstance(_fild_data, list):
+                for _data_line in _fild_data:
+                    if isinstance(_data_line, (str, list, dict, tuple, Path)):
+                        continue
+                    _print_sub(object=_data_line, name=_fild_name)
             else:
                 if name:
                     _fild_name: str = f"{name}.{_fild_name}"

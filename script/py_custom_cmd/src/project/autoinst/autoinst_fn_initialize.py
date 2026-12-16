@@ -11,9 +11,8 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_system_parameter import InfoSystemParameter
-
 from autoinst_fn_common_cfg import InfoConfiguration
+from autoinst_fn_system_parameter import InfoSystemParameter
 
 
 # --- class and function ------------------------------------------------------
@@ -33,7 +32,8 @@ def initialize() -> InfoSystemParameter:
     _conf_path: Path = Path(infosystem.program_path.parent) / "common.cfg"
     _info_conf: InfoConfiguration = InfoConfiguration(conf_path=_conf_path)
     # --- command line --------------------------------------------------------
-    _info_syst: InfoSystemParameter = InfoSystemParameter(info_conf=_info_conf)
+    _info_syst: InfoSystemParameter = InfoSystemParameter()
+    _info_syst.initialize(info_conf=_info_conf)
     # _info_syst.print_info(debugout=True)
     # --- debug ---------------------------------------------------------------
     # _info_syst.debug(debugout=bool(_info_syst.data.dout_flag or infosystem.debugout))
