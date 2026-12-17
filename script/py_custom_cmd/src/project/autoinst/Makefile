@@ -191,6 +191,7 @@ autoinst_cmd_late                        :   IMPORT_PKGS     = \
                                                 --hidden-import="common.utils.my_cat" \
                                                 --hidden-import="common.utils.my_cmdline" \
                                                 --hidden-import="common.utils.my_colors" \
+                                                --hidden-import="common.utils.my_command" \
                                                 --hidden-import="common.utils.my_config" \
                                                 --hidden-import="common.utils.my_debug" \
                                                 --hidden-import="common.utils.my_distribution" \

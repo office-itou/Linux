@@ -1,18 +1,50 @@
 #!/usr/bin/env python3
 # --- python library ----------------------------------------------------------
+import os
 import shutil
+import sys
 from pathlib import Path
+from subprocess import CompletedProcess
+
+import __main__
+
+
+_envs_list = os.environ.copy()
+_prog_path: Path = Path(__main__.__file__) if hasattr(__main__, "__file__") else None
+if _prog_path.suffix:
+    _adds_name: str = str(_prog_path.parent.parent)
+    sys.path.append(_adds_name)
+# ruff: noqa: E402
 
 # --- my library --------------------------------------------------------------
+from common.shared import (
+    proc_comp,
+    proc_init,
+)
+from common.utils import (
+    addpath,
+    debug_logger,
+    get_caller_name,
+    handle_fatal_error,
+    infosystem,
+    message_info,
+    run_subprocess,
+)
+
+
 # --- import module -----------------------------------------------------------
-from test_fn_initialize import test_initialize, test_termination
+# ruff: isort: off
+from autoinst_fn_initialize import initialize
+from autoinst_fn_mkdir_share import mkdir_share
+from autoinst_fn_setup_firewalld import setup_firewalld
+# ruff: isort: on
 
 # --- import library ----------------------------------------------------------
-# pyright: reportUndefinedVariable=false
-# ruff: noqa: F403, F405
+# ruff: noqa: F403
 from test_def_module import *
 from test_def_mylib import *
 from test_def_pylib import *
+from test_fn_initialize import test_initialize, test_termination
 
 
 # --- class and function ------------------------------------------------------
@@ -39,7 +71,7 @@ def main():
         # --- function test ---------------------------------------------------
         message_info(_caller, f"{'chroot':<10}:start ({_tget_path})", omit=True)
         mkdir_share(info_syst=_info_syst)
-        _comd_name: str = shutil.which( "firewall-cmd")
+        _comd_name: str = shutil.which("firewall-cmd")
         _comd_path: Path = addpath(base=_tget_path, path=Path(_comd_name))
         if not _comd_path.exists():
             _exec_comd: str = (
@@ -70,6 +102,21 @@ def main():
                 _shel_comd: str = r'diff "${_ORIG_PATH:?}" "${_DIFF_PATH:?}"'
                 print("*" * 80)
                 print(f"diff:{_diff_file}")
+                _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+                if _result.returncode != 0 and _result.stderr:
+                    print(_result.stderr)
+                elif _result.stdout:
+                    print(_result.stdout)
+        _dirs_name: Path = Path("/etc/firewalld/zones")
+        _dirs_path: Path = addpath(base=_tget_path, path=Path(_dirs_name))
+        for _conf_path in sorted(_dirs_path.rglob("*.xml")):
+            if _conf_path and _conf_path.exists():
+                print("*" * 80)
+                _envs_list["_CONF_PATH"] = str(_conf_path)
+                _shel_comd: str = r"""
+                    ls -l "${_CONF_PATH:?}";
+                    cat "${_CONF_PATH:?}"
+                """
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:
                     print(_result.stderr)

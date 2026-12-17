@@ -1,7 +1,5 @@
 # --- python library ----------------------------------------------------------
 import os
-import shutil
-from ipaddress import IPv4Interface, IPv6Interface
 from pathlib import Path
 from subprocess import CompletedProcess
 
@@ -9,11 +7,9 @@ from subprocess import CompletedProcess
 from common.utils import (
     addpath,
     debug_logger,
-    fcopy,
     find_serivce,
     get_caller_name,
     handle_fatal_error,
-    is_service_active,
     message_info,
     restart_service,
     run_subprocess,
@@ -25,238 +21,6 @@ from autoinst_fn_setup_network import get_range_ipv4, get_range_ipv6, get_range_
 
 
 # --- class and function ------------------------------------------------------
-@debug_logger
-def setup_firewalld_active(info_syst) -> None:
-    _caller = get_caller_name()
-    _data = info_syst.data
-    # --- check command -------------------------------------------------------
-    if not shutil.which("firewall-cmd"):
-        message_info(_caller, f"{'skip':<10}:firewalld", omit=True)
-        return
-    # --- firewalld -----------------------------------------------------------
-    _nwrk_devs: str = _data.nwrk_devs
-    _fwal_zone: str = _data.fwal_zone
-    message_info(_caller, f"{'info':<10}:dev={_nwrk_devs},zone={_fwal_zone}", omit=True)
-    _ipv4_rang: str = get_range_ipv4(info_syst)
-    _ipv6_rang: str = get_range_ipv6(info_syst, ipv6raw=True)
-    _link_rang: str = get_range_link(info_syst, ipv6raw=True)
-    # --- set default zone ----------------------------------------------------
-    _shel_comd = rf"firewall-cmd --quiet --permanent --set-default-zone={_fwal_zone}"
-    _result: CompletedProcess = run_subprocess(_shel_comd)
-    if _result.returncode != 0 and _result.stderr:
-        print(_result.stderr)
-    # --- change interface ----------------------------------------------------
-    if _nwrk_devs:
-        _shel_comd = rf'''
-            firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-            --change-interface="{_nwrk_devs}"
-        '''
-        _result: CompletedProcess = run_subprocess(_shel_comd)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-    # --- set firewall rule ---------------------------------------------------
-    for _addr in [
-        {"group": "ipv4", "range": _ipv4_rang},
-        {"group": "ipv6", "range": _link_rang},
-    ]:
-        # --- service ---------------------------------------------------------
-        for _name in _data.fwal_name:
-            _shel_comd = rf'''
-                firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-                --add-rich-rule='rule family="{_addr["group"]}"
-                source address="{_addr["range"]}"
-                service name="{_name}"
-                accept'
-            '''
-            _result: CompletedProcess = run_subprocess(_shel_comd)
-            if _result.returncode != 0 and _result.stderr:
-                print(_result.stderr)
-        # --- port ------------------------------------------------------------
-        for _port in _data.fwal_port:
-            _shel_comd = rf'''
-                firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-                --add-rich-rule='rule family="{_addr["group"]}"
-                source address="{_addr["range"]}"
-                port protocol="{_port.split("/")[1]}"
-                port="{_port.split("/")[0]}"
-                accept'
-            '''
-            _result: CompletedProcess = run_subprocess(_shel_comd)
-            if _result.returncode != 0 and _result.stderr:
-                print(_result.stderr)
-        # --- ipv4: icmp ----------------------------------------------------------
-        _shel_comd = rf'''
-            firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-            --add-rich-rule='rule family="ipv4"
-            source address="{_ipv4_rang}"
-            protocol value="icmp"
-            accept'
-        '''
-        _result: CompletedProcess = run_subprocess(_shel_comd)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-        # --- ipv6: icmp ----------------------------------------------------------
-        _shel_comd = rf'''
-            firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-            --add-rich-rule='rule family="ipv6"
-            source address="{_link_rang}"
-            protocol value="ipv6-icmp"
-            accept'
-        '''
-        _result: CompletedProcess = run_subprocess(_shel_comd)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-    # --- ipv4: tftp ----------------------------------------------------------
-    _shel_comd = rf'''
-        firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-        --add-rich-rule='rule family="ipv4"
-        source address="0.0.0.0"
-        service name="tftp"
-        accept'
-    '''
-    _result: CompletedProcess = run_subprocess(_shel_comd)
-    if _result.returncode != 0 and _result.stderr:
-        print(_result.stderr)
-    # --- ipv4: port ----------------------------------------------------------
-    _shel_comd = rf'''
-        firewall-cmd --quiet --permanent --zone="{_fwal_zone}"
-        --add-rich-rule='rule family="ipv4"
-        source address="0.0.0.0"
-        port protocol="udp" port="67-68"
-        accept'
-    '''
-    _result: CompletedProcess = run_subprocess(_shel_comd)
-    if _result.returncode != 0 and _result.stderr:
-        print(_result.stderr)
-    # --- reload --------------------------------------------------------------
-    _shel_comd = r"firewall-cmd --quiet --reload"
-    _result: CompletedProcess = run_subprocess(_shel_comd)
-    if _result.returncode != 0 and _result.stderr:
-        print(_result.stderr)
-
-
-@debug_logger
-def setup_firewalld_inactive(info_syst) -> None:
-    _caller = get_caller_name()
-    _data = info_syst.data
-    # --- check command -------------------------------------------------------
-    if not shutil.which("firewall-offline-cmd"):
-        message_info(_caller, f"{'skip':<10}:firewalld", omit=True)
-        return
-    # --- firewalld -----------------------------------------------------------
-    _nwrk_devs: str = _data.nwrk_devs
-    _fwal_zone: str = _data.fwal_zone
-    message_info(_caller, f"{'info':<10}:dev={_nwrk_devs},zone={_fwal_zone}", omit=True)
-    # --- ipv4 ----------------------------------------------------------------
-    if _data.ipv4_uadr and _data.ipv4_prfx:
-        _interface_ipv4 = IPv4Interface(f"{_data.ipv4_uadr}.0/{_data.ipv4_prfx}")
-    elif _data.nics_tget.ipv4.uadr and _data.nics_tget.ipv4.prfx:
-        _interface_ipv4 = IPv4Interface(
-            f"{_data.nics_tget.ipv4.uadr}.0/{_data.nics_tget.ipv4.prfx}"
-        )
-    else:
-        _interface_ipv4 = IPv4Interface("0.0.0.0/24")
-    # --- ipv6 ----------------------------------------------------------------
-    if _data.ipv6_uadr and _data.ipv6_prfx:
-        _interface_ipv6 = IPv6Interface(f"{_data.ipv6_uadr}::0/{_data.ipv6_prfx}")
-    elif _data.nics_tget.ipv6.uadr and _data.nics_tget.ipv6.prfx:
-        _interface_ipv6 = IPv6Interface(
-            f"{_data.nics_tget.ipv6.uadr}::0/{_data.nics_tget.ipv6.prfx}"
-        )
-    else:
-        _interface_ipv6 = IPv6Interface("::0/64")
-    # --- link local ----------------------------------------------------------
-    if _data.link_uadr and _data.link_prfx:
-        _interface_link = IPv6Interface(f"{_data.link_uadr}::0/{_data.link_prfx}")
-    elif _data.nics_tget.link.uadr and _data.nics_tget.link.prfx:
-        _interface_link = IPv6Interface(
-            f"{_data.nics_tget.link.uadr}::0/{_data.nics_tget.link.prfx}"
-        )
-    else:
-        _interface_link = IPv6Interface("::0/10")
-    _ipv4_rang = _interface_ipv4.network
-    _ipv6_rang = _interface_ipv6.network
-    _link_rang = _interface_link.network
-    # --- set default zone ----------------------------------------------------
-    _shel_comd = rf"firewall-offline-cmd --quiet --set-default-zone={_fwal_zone}"
-    _result: CompletedProcess = run_subprocess(_shel_comd)
-    if _result.returncode != 0 and _result.stderr:
-        print(_result.stderr)
-    # --- change interface ----------------------------------------------------
-    if _nwrk_devs:
-        _shel_comd = rf'''
-            firewall-offline-cmd --quiet --zone="{_fwal_zone}"
-            --change-interface="{_nwrk_devs}"
-        '''
-        _result: CompletedProcess = run_subprocess(_shel_comd)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-    # --- set firewall rule ---------------------------------------------------
-    for _addr in [
-        {"group": "ipv4", "range": _ipv4_rang},
-        {"group": "ipv6", "range": _link_rang},
-    ]:
-        # --- service ---------------------------------------------------------
-        for _name in _data.fwal_name:
-            _shel_comd = rf'''
-                firewall-offline-cmd --quiet --zone="{_fwal_zone}"
-                --add-rich-rule='rule family="{_addr["group"]}"
-                source address="{_addr["range"]}"
-                service name="{_name}"
-                accept'
-            '''
-            _result: CompletedProcess = run_subprocess(_shel_comd)
-            if _result.returncode != 0 and _result.stderr:
-                print(_result.stderr)
-        # --- port ------------------------------------------------------------
-        for _port in _data.fwal_port:
-            _shel_comd = rf'''
-                firewall-offline-cmd --quiet --zone="{_fwal_zone}"
-                --add-rich-rule='rule family="{_addr["group"]}"
-                source address="{_addr["range"]}"
-                port protocol="{_port.split("/")[1]}"
-                port="{_port.split("/")[0]}"
-                accept'
-            '''
-            _result: CompletedProcess = run_subprocess(_shel_comd)
-            if _result.returncode != 0 and _result.stderr:
-                print(_result.stderr)
-        # --- icmp ------------------------------------------------------------
-        _shel_comd = rf'''
-            firewall-offline-cmd --quiet --zone="{_fwal_zone}"
-            --add-rich-rule='rule family="{_addr["group"]}"
-            source address="{_addr["range"]}"
-            protocol value="icmp"
-            accept'
-        '''
-        _result: CompletedProcess = run_subprocess(_shel_comd)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-    # --- ipv4: tftp ----------------------------------------------------------
-    _shel_comd = rf'''
-        firewall-offline-cmd --quiet --zone="{_fwal_zone}"
-        --add-rich-rule='rule family="ipv4"
-        source address="0.0.0.0"
-        service name="tftp"
-        accept'
-    '''
-    _result: CompletedProcess = run_subprocess(_shel_comd)
-    if _result.returncode != 0 and _result.stderr:
-        print(_result.stderr)
-    # --- ipv4: port ----------------------------------------------------------
-    _shel_comd = rf'''
-        firewall-offline-cmd --quiet --zone="{_fwal_zone}"
-        --add-rich-rule='rule family="ipv4"
-        source address="0.0.0.0"
-        port protocol="udp" port="67-68"
-        accept'
-    '''
-    _result: CompletedProcess = run_subprocess(_shel_comd)
-    if _result.returncode != 0 and _result.stderr:
-        print(_result.stderr)
-    # --- reload --------------------------------------------------------------
-
-
 @debug_logger
 def setup_firewalld(info_syst) -> None:
     _caller = get_caller_name()
@@ -270,6 +34,7 @@ def setup_firewalld(info_syst) -> None:
         return
     try:
         message_info(_caller, f"{'setup':<10}:firewalld", omit=True)
+        # --- service ---------------------------------------------------------
         file_backup(info_syst=info_syst, orig_path=_srvc_path)
         file_origin(info_syst=info_syst, orig_path=_srvc_path)
         _envs_list = os.environ.copy()
@@ -285,35 +50,114 @@ def setup_firewalld(info_syst) -> None:
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
         file_backup(info_syst=info_syst, orig_path=_srvc_path, mode="init")
+        # --- ip address range ------------------------------------------------
+        _ipv4_rang: str = get_range_ipv4(info_syst)
+        _ipv6_rang: str = get_range_ipv6(info_syst, ipv6raw=False)
+        _link_rang: str = get_range_link(info_syst, ipv6raw=False)
         # --- firewalld -------------------------------------------------------
-        _drop_zone: str = "drop.xml"
-        _drop_path: Path = None
-        for _find_dirs in ["/lib/firewalld/zones", "/usr/lib/firewalld/zones"]:
-            _find_path: Path = addpath(
-                base=_tget_path, path=Path(f"{_find_dirs}/{_drop_zone}")
-            )
-            if _find_path.exists():
-                _drop_path: Path = _find_path
-                break
-        _fwal_zone: str = _data.fwal_zone
-        _fwal_path: Path = addpath(
-            base=_tget_path, path=Path(f"/etc/firewalld/zones/{_fwal_zone}.xml")
-        )
-        if _drop_path.exists():
-            fcopy(src_path=_drop_path, dest_path=_fwal_path, backup=False)
-        if _fwal_path.exists():
-            file_backup(info_syst=info_syst, orig_path=_fwal_path)
-            file_origin(info_syst=info_syst, orig_path=_fwal_path)
-        if not _data.tget_chrt and is_service_active(_srvc_name):
-            message_info(_caller, f"{'active':<10}:{_srvc_name}", omit=True)
-            setup_firewalld_active(info_syst=info_syst)
-            # --- service restart ---------------------------------------------
-            if not info_syst.data.tget_chrt:
-                restart_service(srvc_name=_srvc_name)
-        else:
-            message_info(_caller, f"{'inactive':<10}:{_srvc_name}", omit=True)
-            setup_firewalld_inactive(info_syst=info_syst)
-        file_backup(info_syst=info_syst, orig_path=_fwal_path, mode="init")
+        _fwal_path: Path = addpath(base=_tget_path, path=Path("/etc/firewalld"))
+        message_info(_caller, f"{'_fwal_path':<10}:{_fwal_path}", omit=True)
+        for _nics_info in _data.nics_info:
+            message_info(_caller, f"{'nic name':<10}:{_nics_info.name}", omit=True)
+            if _nics_info.name == _data.nwrk_devs:
+                _shel_comd = rf'''
+                    firewall-offline-cmd
+                        --quiet
+                        --system-config="{_fwal_path}"
+                        --new-zone="{_data.fwal_zone}" &&
+                    firewall-offline-cmd
+                        --quiet
+                        --system-config="{_fwal_path}"
+                        --zone="{_data.fwal_zone}"
+                        --change-interface="{_nics_info.name}"
+                '''
+                # --- set firewall rule ---------------------------------------
+                for _addr in [
+                    {"group": "ipv4", "range": _ipv4_rang},
+                    {"group": "ipv6", "range": _link_rang},
+                ]:
+                    # --- service ---------------------------------------------
+                    for _name in _data.fwal_name:
+                        _shel_comd += rf''' &&
+                            firewall-offline-cmd
+                                --quiet
+                                --system-config="{_fwal_path}"
+                                --zone="{_data.fwal_zone}"
+                                --add-rich-rule='rule family="{_addr["group"]}"
+                                    source address="{_addr["range"]}"
+                                    service name="{_name}"
+                                    accept'
+                        '''
+                    # --- port ------------------------------------------------
+                    for _port in _data.fwal_port:
+                        _shel_comd += rf''' &&
+                            firewall-offline-cmd
+                                --quiet
+                                --system-config="{_fwal_path}"
+                                --zone="{_data.fwal_zone}"
+                                --add-rich-rule='rule family="{_addr["group"]}"
+                                    source address="{_addr["range"]}"
+                                    port protocol="{_port.split("/")[1]}"
+                                    port="{_port.split("/")[0]}"
+                                    accept'
+                        '''
+                        # --- icmp ------------------------------------------------
+                        _shel_comd += rf''' &&
+                            firewall-offline-cmd
+                                --quiet
+                                --system-config="{_fwal_path}"
+                                --zone="{_data.fwal_zone}"
+                                --add-rich-rule='rule family="{_addr["group"]}"
+                                    source address="{_addr["range"]}"
+                                    protocol value="icmp"
+                                    accept'
+                    '''
+                # --- ipv4: tftp ----------------------------------------------
+                _shel_comd += rf''' &&
+                    firewall-offline-cmd
+                        --quiet
+                        --system-config="{_fwal_path}"
+                        --zone="{_data.fwal_zone}"
+                        --add-rich-rule='rule family="ipv4"
+                            source address="0.0.0.0"
+                            service name="tftp"
+                            accept'
+                '''
+                # --- ipv4: port ----------------------------------------------
+                _shel_comd += rf''' &&
+                    firewall-offline-cmd
+                        --quiet
+                        --system-config="{_fwal_path}"
+                        --zone="{_data.fwal_zone}"
+                        --add-rich-rule='rule family="ipv4"
+                            source address="0.0.0.0"
+                            port protocol="udp" port="67-68"
+                            accept'
+                '''
+                # --- target --------------------------------------------------
+                _shel_comd += rf''' &&
+                    firewall-offline-cmd
+                        --quiet
+                        --system-config="{_fwal_path}"
+                        --zone="{_data.fwal_zone}"
+                        --set-target="{_data.drop_zone}"
+                '''
+            else:
+                _shel_comd = f"""
+                    firewall-offline-cmd
+                        --system-config="{_fwal_path}"
+                        --zone="{_data.drop_zone}"
+                        --change-interface="{_nics_info.name}"
+                """
+            _result: CompletedProcess = run_subprocess(_shel_comd)
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+        _zone_path: Path = Path(f"{_fwal_path}/zones")
+        for _file_path in _zone_path.rglob("*.xml"):
+            file_backup(info_syst=info_syst, orig_path=_file_path, mode="init")
+        # --- service restart -------------------------------------------------
+        if not info_syst.data.tget_chrt:
+            restart_service(srvc_name=_srvc_name)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
 

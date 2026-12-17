@@ -28,7 +28,7 @@
 |    -    | autoinst_fn_setup_dconf.py            |                                       |
 |    -    | autoinst_fn_setup_desktop.py          |                                       |
 |    -    | autoinst_fn_setup_dnsmasq.py          |                                       |
-|    -    | autoinst_fn_setup_firewalld.py        |                                       |
+|    o    | autoinst_fn_setup_firewalld.py        | test_cmd_firewalld.py                 |
 |    -    | autoinst_fn_setup_grub_menu.py        |                                       |
 |    -    | autoinst_fn_setup_hostname.py         |                                       |
 |    -    | autoinst_fn_setup_hosts.py            |                                       |

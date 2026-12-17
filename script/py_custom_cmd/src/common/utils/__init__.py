@@ -1,13 +1,10 @@
-"""Common Function Package: utils [generated: 2026/12/16 00:01:34 JST (+0900)]"""
+"""Common Function Package: utils [generated: 2026/12/17 22:16:04 JST (+0900)]"""
 
 # --- Python library -----------------------------------------------------------
-import importlib  # noqa: E402
-
+import importlib
 
 # --- my library ---------------------------------------------------------------
 __all__ = [
-    "gui_log_windows",
-    "infosystem",
     "Argument",
     "Code",
     "Color",
@@ -69,7 +66,9 @@ __all__ = [
     "get_response",
     "get_volume_label",
     "get_volume_uuid",
+    "gui_log_windows",
     "handle_fatal_error",
+    "infosystem",
     "initialize",
     "ipv4_addr",
     "ipv4_lower",
@@ -243,6 +242,6 @@ def __getattr__(name):
         if name in _MODULE_MAP:
             module = importlib.import_module(_MODULE_MAP[name], __name__)
             return getattr(module, name)
-    except (OSError, Exception) as e:  # noqa: BLE001
+    except (OSError, Exception):  # noqa: BLE001, S110
         pass
     raise AttributeError(f"module {__name__} has no attribute {name}")

@@ -1,4 +1,4 @@
-"""Common Function Package: autoinst [generated: 2026/12/16 00:01:28 JST (+0900)]"""
+"""Common Function Package: autoinst [generated: 2026/12/17 22:14:58 JST (+0900)]"""
 
 # --- Python library -----------------------------------------------------------
 import importlib  # noqa: E402
@@ -41,8 +41,6 @@ __all__ = [
     "setup_desktop",
     "setup_dnsmasq",
     "setup_firewalld",
-    "setup_firewalld_active",
-    "setup_firewalld_inactive",
     "setup_grub_menu",
     "setup_hostname",
     "setup_hosts",
@@ -109,8 +107,6 @@ _MODULE_MAP = {
     "setup_desktop": ".autoinst_fn_setup_desktop",
     "setup_dnsmasq": ".autoinst_fn_setup_dnsmasq",
     "setup_firewalld": ".autoinst_fn_setup_firewalld",
-    "setup_firewalld_active": ".autoinst_fn_setup_firewalld",
-    "setup_firewalld_inactive": ".autoinst_fn_setup_firewalld",
     "setup_grub_menu": ".autoinst_fn_setup_grub_menu",
     "setup_hostname": ".autoinst_fn_setup_hostname",
     "setup_hosts": ".autoinst_fn_setup_hosts",
@@ -147,6 +143,6 @@ def __getattr__(name):
         if name in _MODULE_MAP:
             module = importlib.import_module(_MODULE_MAP[name], __name__)
             return getattr(module, name)
-    except (OSError, Exception) as e:  # noqa: BLE001
+    except (OSError, Exception):  # noqa: BLE001
         pass
     raise AttributeError(f"module {__name__} has no attribute {name}")

@@ -74,7 +74,8 @@ class SystemParameterData:
         ]
     )  # nsswitch.conf
     # --- firewalld -----------------------------------------------------------
-    fwal_zone: str = "home_use"  # firewalld default zone
+    fwal_zone: str = "home_use"  # firewall allow zone
+    drop_zone: str = "drop" # firewall deny zone
     fwal_name: list[str] = field(
         default_factory=lambda: [
             "dhcp",

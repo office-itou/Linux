@@ -43,11 +43,7 @@ from autoinst_fn_setup_connman import setup_connman
 from autoinst_fn_setup_dconf import setup_dconf
 from autoinst_fn_setup_desktop import setup_desktop
 from autoinst_fn_setup_dnsmasq import setup_dnsmasq
-from autoinst_fn_setup_firewalld import (
-    setup_firewalld,
-    setup_firewalld_active,
-    setup_firewalld_inactive,
-)
+from autoinst_fn_setup_firewalld import setup_firewalld
 from autoinst_fn_setup_grub_menu import setup_grub_menu
 from autoinst_fn_setup_hostname import setup_hostname
 from autoinst_fn_setup_hosts import setup_hosts
@@ -56,7 +52,11 @@ from autoinst_fn_setup_ipfilter import setup_ipfilter
 from autoinst_fn_setup_locale import setup_locale
 from autoinst_fn_setup_module_ipxe import setup_module_ipxe
 from autoinst_fn_setup_nbd import setup_nbd
-from autoinst_fn_setup_netman import setup_netman
+from autoinst_fn_setup_netman import (
+    setup_netman,
+    setup_netman_devname,
+    setup_netman_no_devname,
+)
 from autoinst_fn_setup_netplan import setup_netplan
 from autoinst_fn_setup_network import (
     get_range_ipv4,
@@ -79,3 +79,4 @@ from autoinst_fn_setup_tcp_wrapper import setup_tcp_wrapper
 from autoinst_fn_setup_timesyncd import setup_timesyncd
 from autoinst_fn_setup_vmware import setup_vmware
 from autoinst_fn_setup_wireplumber import setup_wireplumber
+from autoinst_fn_system_parameter import InfoSystemParameter

@@ -7,24 +7,43 @@ from pathlib import Path
 import __main__
 
 
-# --- my library --------------------------------------------------------------
-# --- import module -----------------------------------------------------------
 _envs_list = os.environ.copy()
 _prog_path: Path = Path(__main__.__file__) if hasattr(__main__, "__file__") else None
 if _prog_path.suffix:
     _adds_name: str = str(_prog_path.parent.parent)
     sys.path.append(_adds_name)
-# ruff: noqa: F401,E402
+# ruff: noqa: E402
+
+# --- my library --------------------------------------------------------------
+from common.shared import (
+    proc_comp,
+    proc_init,
+)
+from common.utils import (
+    addpath,
+    debug_logger,
+    fcopy,
+    find_serivce,
+    get_caller_name,
+    handle_fatal_error,
+    infosystem,
+    message_info,
+)
+
+
+# --- import module -----------------------------------------------------------
+# ruff: isort: off
+from autoinst_fn_initialize import initialize
 from autoinst_fn_system_parameter import InfoSystemParameter
+from autoinst_fn_setup_apache import setup_apache
+# ruff: isort: on
 
 # --- import library ----------------------------------------------------------
-# pyright: reportUndefinedVariable=false
-# ruff: noqa: F403, F405
-from test_fn_run_shell_cmd import run_shell_cmd
-
+# ruff: noqa: F403
 from test_def_module import *
 from test_def_mylib import *
 from test_def_pylib import *
+from test_fn_run_shell_cmd import run_shell_cmd
 
 
 # --- class and function ------------------------------------------------------

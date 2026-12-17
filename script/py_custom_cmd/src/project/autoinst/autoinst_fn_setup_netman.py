@@ -136,7 +136,7 @@ def setup_netman_devname(
                         connection.id "{_cnct_name}"
                         connection.interface-name "{_nics_info.name}"
                         connection.autoconnect false
-                        connection.zone "{_data.fwal_zone}"
+                        connection.zone "{_data.drop_zone}"
                         ethernet.wake-on-lan 0
                         ethernet.mac-address "{_nics_info.madr}"
                 '''

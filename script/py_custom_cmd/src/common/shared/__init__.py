@@ -1,4 +1,4 @@
-"""Common Function Package: shared [generated: 2026/12/16 00:01:34 JST (+0900)]"""
+"""Common Function Package: shared [generated: 2026/12/17 22:16:04 JST (+0900)]"""
 
 # ruff: isort: off
 from .my_func_check_root import check_root
@@ -7,13 +7,10 @@ del check_root
 # ruff: isort: on
 
 # --- Python library -----------------------------------------------------------
-import importlib  # noqa: E402
-
+import importlib
 
 # --- my library ---------------------------------------------------------------
 __all__ = [
-    "infosystem",
-    "gui_log_windows",
     "CommonData",
     "ConfigurationData",
     "DistributionData",
@@ -33,6 +30,8 @@ __all__ = [
     "generate_iso_file",
     "generate_markdown",
     "get_text2list",
+    "gui_log_windows",
+    "infosystem",
     "initarg",
     "load",
     "parse_version_to_tuple",
@@ -85,6 +84,6 @@ def __getattr__(name):
         if name in _MODULE_MAP:
             module = importlib.import_module(_MODULE_MAP[name], __name__)
             return getattr(module, name)
-    except (OSError, Exception) as e:  # noqa: BLE001
+    except (OSError, Exception):  # noqa: BLE001, S110
         pass
     raise AttributeError(f"module {__name__} has no attribute {name}")
