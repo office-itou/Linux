@@ -61,7 +61,7 @@ def setup_service(info_syst) -> None:
         ]
 
         def _find_service(tget_path: Path, srvc_name: str) -> bool | None:
-            _shel_comd: str = rf'systemctl is-enabled "{srvc_name}" || true'
+            _shel_comd: str = rf'/bin/systemctl is-enabled "{srvc_name}" || true'
             _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
@@ -89,7 +89,7 @@ def setup_service(info_syst) -> None:
                 )
                 _tget_list.append(_srvc_name)
             if _tget_list:
-                _shel_comd: str = rf"systemctl {srvc_type} {' '.join(_tget_list)}"
+                _shel_comd: str = rf"/bin/systemctl {srvc_type} {' '.join(_tget_list)}"
                 _result: CompletedProcess = run_subprocess(_shel_comd)
                 if _result.returncode != 0 and _result.stderr:
                     print(_result.stderr)
@@ -97,7 +97,7 @@ def setup_service(info_syst) -> None:
                 # --- service restart -----------------------------------------
                 if srvc_type == "enable":
                     for _srvc_name in _tget_list:
-                        _shel_comd: str = rf"systemctl restart {_srvc_name}"
+                        _shel_comd: str = rf"/bin/systemctl restart {_srvc_name}"
                         _result: CompletedProcess = run_subprocess(_shel_comd)
                         if _result.returncode != 0 and _result.stderr:
                             print(_result.stderr)

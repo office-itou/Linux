@@ -45,19 +45,19 @@ def mkdir_share_create_system_user(info_dirs) -> None:
         message_info(_caller, f"{'info':<10}:create system user id", omit=True)
         if not _check_group(_data.samb_grup):
             message_info(_caller, f"{'info':<10}:create {_data.samb_grup}", omit=True)
-            _shel_comd: str = rf"groupadd --system {_data.samb_grup}"
+            _shel_comd: str = rf"/sbin/groupadd --system {_data.samb_grup}"
             _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
         if not _check_group(_data.samb_gadm):
             message_info(_caller, f"{'info':<10}:create {_data.samb_gadm}", omit=True)
-            _shel_comd: str = rf"groupadd --system {_data.samb_gadm}"
+            _shel_comd: str = rf"/sbin/groupadd --system {_data.samb_gadm}"
             _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
         if not _check_user(_data.samb_user):
             message_info(_caller, f"{'info':<10}:create {_data.samb_user}", omit=True)
-            _shel_comd: str = rf"useradd --system --shell {str(_data.nlin_path)} --groups {_data.samb_grup} {_data.samb_user}"  # noqa: E501
+            _shel_comd: str = rf"/sbin/useradd --system --shell {str(_data.nlin_path)} --groups {_data.samb_grup} {_data.samb_user}"  # noqa: E501
             _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
@@ -99,8 +99,8 @@ def mkdir_share_change_file_mode(info_dirs) -> None:
                     _envs_list["_DIRS_SAMB"] = str(_dirs_path)
                     _envs_list["_DIRS_ATTR"] = _dirs_attr
                     _shel_comd: str = r"""
-                        chown -Rf "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_SAMB:?}/";
-                        chmod -Rf "${_DIRS_ATTR:?}" "${_DIRS_SAMB:?}/"
+                        /bin/chown -Rf "${_SAMB_USER:?}":"${_SAMB_GRUP:?}" "${_DIRS_SAMB:?}/";
+                        /bin/chmod -Rf "${_DIRS_ATTR:?}" "${_DIRS_SAMB:?}/"
                     """  # noqa: E501
                     _result: CompletedProcess = run_subprocess(
                         _shel_comd, env=_envs_list
@@ -142,14 +142,16 @@ def mkdir_share_create_fstab(info_dirs):
                     ),
                 )
             _writ_text = "\n".join(_fmat_list) + "\n"
-            fwrite(dest_path=_ftab_path, data=_writ_text, text=True, backup=False)
+            fwrite(
+                dest_path=_ftab_path, data=_writ_text + "\n", text=True, backup=False
+            )
             # --- check mount -------------------------------------------------
             message_info(_caller, f"{'info':<10}:check mount", omit=True)
             if not _data.tget_chrt:
                 daemon_reload()
                 for _line in info_dirs.data.mntp:
                     _mntp_path = _line["mntp"]
-                    _shel_comd: str = rf"mount {str(_mntp_path)}"
+                    _shel_comd: str = rf"/bin/mount {str(_mntp_path)}"
                     _result: CompletedProcess = run_subprocess(_shel_comd)
                     if _result.returncode == 0:
                         message_info(

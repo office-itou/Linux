@@ -41,10 +41,10 @@ def setup_hostname(info_syst) -> None:
         # --- setup -----------------------------------------------------------
         _shel_comd: str = ""
         if shutil.which("hostnamectl") and not info_syst.data.tget_chrt:
-            _shel_comd: str = r'hostnamectl hostname "${_HOST_NAME:?}"'
+            _shel_comd: str = r'/bin/hostnamectl hostname "${_HOST_NAME:?}"'
         else:
             if shutil.which("hostname"):
-                _shel_comd: str = r'hostname -b "${_HOST_NAME:?}"'
+                _shel_comd: str = r'/bin/hostname -b "${_HOST_NAME:?}"'
             fwrite(
                 dest_path=_conf_path,
                 data=_data.nwrk_fqdn + "\n",
@@ -58,9 +58,9 @@ def setup_hostname(info_syst) -> None:
         # --- print -----------------------------------------------------------
         _shel_comd: str = ""
         if shutil.which("hostnamectl") and not info_syst.data.tget_chrt:
-            _shel_comd: str = r"hostnamectl status"
+            _shel_comd: str = r"/bin/hostnamectl status"
         elif shutil.which("hostname"):
-            _shel_comd: str = r"hostname -f"
+            _shel_comd: str = r"/bin/hostname -f"
         if _shel_comd:
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:

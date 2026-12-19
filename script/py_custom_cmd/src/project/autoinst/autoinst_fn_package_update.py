@@ -42,8 +42,8 @@ def package_update(info_syst) -> None:
                 _envs_list: dict[str, str] = os.environ.copy()
                 _envs_list["_CONF_PATH"] = str(_conf_path)
                 _shel_comd: str = r"""
-                    sed -e '/^[ \t]*deb[ \t]\+cdrom:/ s/^/#/g' \
-                        -i "${_CONF_PATH:?}"
+                    /bin/sed -e '/^[ \t]*deb[ \t]\+cdrom:/ s/^/#/g'
+                             -i "${_CONF_PATH:?}"
                 """
                 _result: CompletedProcess = run_subprocess(
                     _shel_comd, env=_envs_list, capture_output=False
@@ -52,28 +52,28 @@ def package_update(info_syst) -> None:
                     print(_result.stderr)
                 file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
             _shel_comd: str = r"""
-                apt-get --quiet              update       && \
-                apt-get --quiet --assume-yes upgrade      && \
-                apt-get --quiet --assume-yes dist-upgrade && \
-                apt-get --quiet --assume-yes autoremove   && \
-                apt-get --quiet --assume-yes autoclean    && \
-                apt-get --quiet --assume-yes clean        && \
-                command -v apt > /dev/null 2>&1           && \
-                apt --assume-yes modernize-sources
+                /bin/apt-get --quiet              update       &&
+                /bin/apt-get --quiet --assume-yes upgrade      &&
+                /bin/apt-get --quiet --assume-yes dist-upgrade &&
+                /bin/apt-get --quiet --assume-yes autoremove   &&
+                /bin/apt-get --quiet --assume-yes autoclean    &&
+                /bin/apt-get --quiet --assume-yes clean        &&
+                command -v apt > /dev/null 2>&1                &&
+                /bin/apt --assume-yes modernize-sources
             """
         elif shutil.which("dnf"):
             message_warn(_caller, f"{'info':<10}:dnf", omit=True)
-            _shel_comd: str = r"dnf --quiet --assumeyes update"
+            _shel_comd: str = r"/bin/dnf --quiet --assumeyes update"
         elif shutil.which("yum"):
             message_warn(_caller, f"{'info':<10}:yum", omit=True)
-            _shel_comd: str = r"yum --quiet --assumeyes update"
+            _shel_comd: str = r"/bin/yum --quiet --assumeyes update"
         elif shutil.which("zypper"):
             message_warn(_caller, f"{'info':<10}:zypper", omit=True)
             _shel_comd: str = r"""
-                _WORK_TEXT="$(LANG=C zypper repos | awk -F '|' '$1==1&&$2~/http/ {gsub(/^[ \t]+/,"",$2); gsub(/[ \t]+$/,"",$2); print $2;}' || true)"
-                [ -n "${_WORK_TEXT:-}" ] && zypper modifyrepo --disable "${_WORK_TEXT}"
-                zypper --quiet --non-interactive refresh && \
-                zypper --quiet --non-interactive update
+                _WORK_TEXT="$(LANG=C /bin/zypper repos | awk -F '|' '$1==1&&$2~/http/ {gsub(/^[ \t]+/,"",$2); gsub(/[ \t]+$/,"",$2); print $2;}' || true)";
+                [ -n "${_WORK_TEXT:-}" ] && /bin/zypper modifyrepo --disable "${_WORK_TEXT}";
+                /bin/zypper --quiet --non-interactive refresh &&
+                /bin/zypper --quiet --non-interactive update
             """  # noqa: E501
         if _shel_comd:
             _result: CompletedProcess = run_subprocess(_shel_comd, capture_output=False)

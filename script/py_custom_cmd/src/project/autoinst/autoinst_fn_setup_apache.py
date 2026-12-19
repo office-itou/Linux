@@ -51,7 +51,7 @@ def setup_apache(info_syst) -> None:
             _envs_list["_DFLT_PATH"] = str(_dflt_path)
             _envs_list["_SITE_PATH"] = str(_site_path)
             _shel_comd: str = r"""
-                sed -e 's%^\([ \t]\+DocumentRoot[ \t]\+\).*$%\1'"${_DIRS_HTML}"'%'
+                /bin/sed -e 's%^\([ \t]\+DocumentRoot[ \t]\+\).*$%\1'"${_DIRS_HTML}"'%'
                   "${_DFLT_PATH:?}"
                 > "${_SITE_PATH:?}"
             """
@@ -79,8 +79,8 @@ def setup_apache(info_syst) -> None:
                 _envs_list["_DFLT_PATH"] = str(_dflt_path.stem)
                 _envs_list["_SITE_PATH"] = str(_site_path.stem)
                 _shel_comd: str = r"""
-                    a2dissite "${_DFLT_PATH##*/}"
-                    a2ensite "${_SITE_PATH##*/}"
+                    /sbin/a2dissite "${_DFLT_PATH##*/}" &&
+                    /sbin/a2ensite "${_SITE_PATH##*/}"
                 """
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:

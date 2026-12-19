@@ -34,12 +34,12 @@ def setup_locale(info_syst) -> None:
         _envs_list: dict[str, str] = os.environ.copy()
         _envs_list["_CONF_PATH"] = str(_conf_path)
         _shel_comd: str = r"""
-            sed -e '/XKBMODEL/   s/=.*$/="pc105"/' \
-                -e '/XKBLAYOUT/  s/=.*$/="jp"/'    \
-                -e '/XKBVARIANT/ s/=.*$/=""/'      \
-                -e '/XKBOPTIONS/ s/=.*$/=""/'      \
-                -e '/BACKSPACE/  s/=.*$/="guess"/' \
-                -i "${_CONF_PATH}"
+            /bin/sed -e '/XKBMODEL/   s/=.*$/="pc105"/'
+                     -e '/XKBLAYOUT/  s/=.*$/="jp"/'
+                     -e '/XKBVARIANT/ s/=.*$/=""/'
+                     -e '/XKBOPTIONS/ s/=.*$/=""/'
+                     -e '/BACKSPACE/  s/=.*$/="guess"/'
+                     -i "${_CONF_PATH}"
         """
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
         if _result.returncode != 0 and _result.stderr:

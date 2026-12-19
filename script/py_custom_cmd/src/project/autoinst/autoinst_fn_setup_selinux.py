@@ -1,6 +1,5 @@
 # --- python library ----------------------------------------------------------
 import os
-import shutil
 from pathlib import Path
 from subprocess import CompletedProcess
 
@@ -8,6 +7,7 @@ from subprocess import CompletedProcess
 from common.utils import (
     addpath,
     debug_logger,
+    find_command,
     get_caller_name,
     handle_fatal_error,
     message_info,
@@ -25,7 +25,7 @@ def setup_selinux(info_syst) -> None:
     _data = info_syst.data
     _tget_path: Path = getattr(_data, "tget_path", None)
     # --- check command -------------------------------------------------------
-    if not shutil.which("getenforce"):
+    if not find_command(tget_path=_tget_path, comd_name="getenforce"):
         message_info(_caller, f"{'skip':<10}:selinux", omit=True)
         return
     try:
@@ -43,33 +43,31 @@ def setup_selinux(info_syst) -> None:
                         file_backup(info_syst=info_syst, orig_path=_file_path)
         # --- application -----------------------------------------------------
         _envs_list: dict[str, str] = os.environ.copy()
-        _envs_list["_DIRS_SHAR"] = str(_data.shar_path)
-        _envs_list["_DIRS_EXPO"] = str(_data.expo_path)
-        _envs_list["_DIRS_HGFS"] = str(_data.hgfs_path)
-        _envs_list["_DIRS_HTML"] = str(_data.html_path)
-        _envs_list["_DIRS_SAMB"] = str(_data.samb_path)
-        _envs_list["_DIRS_TFTP"] = str(_data.tftp_path)
-        _envs_list["_DIRS_USER"] = str(_data.user_path)
-        _envs_list["_DIRS_PVAT"] = str(_data.pvat_path)
+        _envs_list["_DIRS_TOPS"] = str(addpath(base=_tget_path, path=_data.tops_path))
+        _envs_list["_DIRS_EXPO"] = str(addpath(base=_tget_path, path=_data.expo_path))
+        _envs_list["_DIRS_HGFS"] = str(addpath(base=_tget_path, path=_data.hgfs_path))
+        _envs_list["_DIRS_HTML"] = str(addpath(base=_tget_path, path=_data.html_path))
+        _envs_list["_DIRS_SAMB"] = str(addpath(base=_tget_path, path=_data.samb_path))
+        _envs_list["_DIRS_TFTP"] = str(addpath(base=_tget_path, path=_data.tftp_path))
+        _envs_list["_DIRS_USER"] = str(addpath(base=_tget_path, path=_data.user_path))
+        _envs_list["_DIRS_PVAT"] = str(addpath(base=_tget_path, path=_data.pvat_path))
+        _envs_list["_DIRS_SHAR"] = str(addpath(base=_tget_path, path=_data.shar_path))
         _shel_comd: str = r"""
-            semanage fcontext -a -t var_t                "${_DIRS_SHAR:?}(/.*)?"            || true	# root of shared directory
-        #	semanage fcontext -a -t nfs_t                "${_DIRS_EXPO:?}/nbd(/.*)?"        || true	# root of nbd exports shared directory
-        #	semanage fcontext -a -t nfs_t                "${_DIRS_EXPO:?}/nfs(/.*)?"        || true	# root of nfs exports shared directory
-            semanage fcontext -a -t fusefs_t             "${_DIRS_HGFS:?}(/.*)?"            || true	# root of hgfs shared directory
-            semanage fcontext -a -t httpd_user_content_t "${_DIRS_HTML:?}(/.*)?"            || true	# root of html shared directory
-            semanage fcontext -a -t samba_share_t        "${_DIRS_SAMB:?}(/.*)?"            || true	# root of samba shared directory
-            semanage fcontext -a -t tftpdir_t            "${_DIRS_TFTP:?}(/.*)?"            || true	# root of tftp shared directory
-            semanage fcontext -a -t var_t                "${_DIRS_USER:?}(/.*)?"            || true	# root of user shared directory
-            # --- user share ----------------------------------------------------------
-            semanage fcontext -a -t var_t                "${_DIRS_PVAT:?}(/.*)?"            || true	# root of private contents directory
-            semanage fcontext -a -t public_content_t     "${_DIRS_SHAR:?}(/.*)?"            || true	# root of public contents directory
-            # --- container -----------------------------------------------------------
-            semanage fcontext -a -t public_content_t     "${_DIRS_SHAR:?}/cache(/.*)?"      || true
-            semanage fcontext -a -t container_file_t     "${_DIRS_SHAR:?}/containers(/.*)?" || true
-            # --- flag ----------------------------------------------------------------
-            setsebool -P samba_export_all_rw=on   || true			# Determine whether samba can share any content readable and writable.
-            setsebool -P httpd_enable_homedirs=on || true			# Determine whether httpd can traverse user home directories.
-        #	setsebool -P global_ssp=on            || true			# Enable reading of urandom for all domains.
+            /sbin/semanage fcontext -a -t var_t                   "${_DIRS_TOPS:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t nfs_t                   "${_DIRS_EXPO:?}/nbd(/.*)?"         &&
+            /sbin/semanage fcontext -a -t nfs_t                   "${_DIRS_EXPO:?}/nfs(/.*)?"         &&
+            /sbin/semanage fcontext -a -t samba_share_t           "${_DIRS_EXPO:?}/smb(/.*)?"         &&
+            /sbin/semanage fcontext -a -t fusefs_t                "${_DIRS_HGFS:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t httpd_user_content_t    "${_DIRS_HTML:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t samba_share_t           "${_DIRS_SAMB:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t tftpdir_t               "${_DIRS_TFTP:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t var_t                   "${_DIRS_USER:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t var_t                   "${_DIRS_PVAT:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t public_content_t        "${_DIRS_SHAR:?}(/.*)?"             &&
+            /sbin/semanage fcontext -a -t public_content_t        "${_DIRS_SHAR:?}/cache(/.*)?"       &&
+            /sbin/semanage fcontext -a -t container_file_t        "${_DIRS_SHAR:?}/containers(/.*)?"  &&
+            /sbin/setsebool -P samba_export_all_rw=on   &&
+            /sbin/setsebool -P httpd_enable_homedirs=on
         """  # noqa: E501
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
         if _result.returncode != 0 and _result.stderr:
@@ -85,34 +83,56 @@ def setup_selinux(info_syst) -> None:
                     if _file_path.is_file():
                         file_backup(info_syst=info_syst, orig_path=_file_path)
         # --- restore context labels ------------------------------------------
-        message_info(_caller, f"{'restore':<10}:context labels", omit=True)
-        _shel_comd: str = r"fixfiles onboot || true"
-        _result: CompletedProcess = run_subprocess(_shel_comd)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
-        # --- debug out -----------------------------------------------------------
-        print(rf"# --- start: status {'-' * 58} #")
-        _shel_comd: str = r"getenforce || true"
-        _result: CompletedProcess = run_subprocess(_shel_comd)
-        if _result.returncode != 0 and _result.stderr:
-            print(_result.stderr)
+        if _tget_path:
+            message_info(
+                _caller, f"{'restore':<10}:context labels (autorelabel)", omit=True
+            )
+            _file_path: Path = addpath(base=_tget_path, path=Path("/.autorelabel"))
+            _file_path.write_text("", encoding="utf-8")
         else:
-            print(_result.stdout)
-        print(rf"# --- end  : status {'-' * 58} #")
-        if not shutil.which("sestatus"):
-            _shel_comd: str = r"sestatus || true"
+            message_info(
+                _caller, f"{'restore':<10}:context labels (fixfiles)", omit=True
+            )
+            _shel_comd: str = r"/sbin/fixfiles onboot || true"
             _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
             else:
-                print(_result.stdout)
-            print(rf"# --- end  : status {'-' * 58} #")
-        _shel_comd: str = r"fcontext -l | grep -E '^/srv' || true"
+                # print(_result.stdout)
+                for _outp_text in _result.stdout.splitlines():
+                    message_info(_caller, f"{'restore':<10}:{_outp_text}", omit=True)
+        # --- debug out -----------------------------------------------------------
+        message_info(_caller, f"{'start':<10}:*** status ***", omit=True)
+        message_info(_caller, "<getenforce>:", omit=True)
+        _shel_comd: str = r"/sbin/getenforce || true"
         _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
         else:
-            print(_result.stdout)
+            # print(_result.stdout)
+            for _outp_text in _result.stdout.splitlines():
+                message_info(_caller, _outp_text, omit=True)
+        message_info(_caller, "<sestatus>:", omit=True)
+        if find_command(tget_path=_tget_path, comd_name="sestatus"):
+            _shel_comd: str = r"/sbin/sestatus || true"
+            _result: CompletedProcess = run_subprocess(_shel_comd)
+            if _result.returncode != 0 and _result.stderr:
+                print(_result.stderr)
+            else:
+                # print(_result.stdout)
+                for _outp_text in _result.stdout.splitlines():
+                    message_info(_caller, _outp_text, omit=True)
+        message_info(_caller, "<semanage fcontext -l>:", omit=True)
+        _envs_list["_DIRS_TOPS"] = str(addpath(base=_tget_path, path=_data.tops_path))
+        _shel_comd: str = r'/sbin/semanage fcontext -l | grep "${_DIRS_TOPS:?}" || true'
+        _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+        if _result.returncode != 0 and _result.stderr:
+            print(_result.stderr)
+        else:
+            # print(_result.stdout)
+            for _outp_text in _result.stdout.splitlines():
+                message_info(_caller, _outp_text, omit=True)
+        message_info(_caller, f"{'end':<10}:*** status ***", omit=True)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
 

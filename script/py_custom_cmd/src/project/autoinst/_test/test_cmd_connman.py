@@ -134,6 +134,17 @@ def main():
         print("*" * 80)
         # _envs_dict: dict[str, str] = os.environ.copy()
         # _envs_dict["_TGET_PATH"] = str(_tget_path)
+        _tops_path: Path = Path(f"{_data.user_home}/overlay")
+        _tget_path: Path = _tops_path / "target"
+        _dlow_path: Path = _tops_path / "lower"
+        _dupr_path: Path = _tops_path / "upper"
+        _dwrk_path: Path = _tops_path / "work"
+        _dmrg_path: Path = _tops_path / "merged"
+        _envs_dict: dict[str, str] = os.environ.copy()
+        _envs_dict["_TOPS_PATH"] = str(_tops_path)
+        _envs_dict["_TGET_PATH"] = str(_tget_path)
+        _envs_dict["_DLOW_PATH"] = str(_dlow_path)
+        _envs_dict["_DUPR_PATH"] = str(_dupr_path)
         _shel_comd: str = r'sudo tree -a --charset C "${_DUPR_PATH:?}"'
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_dict)
         if _result.returncode != 0 and _result.stderr:

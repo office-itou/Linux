@@ -84,8 +84,8 @@ def setup_nfs(info_syst) -> None:
         if not info_syst.data.tget_chrt:
             restart_service(srvc_name=_srvc_name)
             _shel_comd: str = r"""
-                exportfs -v || true
-                showmount -e || true
+                /sbin/exportfs -v || true;
+                /sbin/showmount -e || true
             """
             _result: CompletedProcess = run_subprocess(_shel_comd)
             if _result.returncode != 0:

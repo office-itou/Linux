@@ -50,7 +50,7 @@ def setup_netman_no_devname(
             )
             message_info(_caller, f"{'setup':<10}:{_conf_path}", omit=True)
             _shel_comd: str = rf'''
-                nmcli --offline connection add
+                /bin/nmcli --offline connection add
                     type ethernet
                     match.interface-name "{_conf_name.replace("zz-all-", "")}*"
                     connection.id "{_conf_name}"
@@ -105,7 +105,7 @@ def setup_netman_devname(
             _cnct_cont += 1
             if _nics_info.name == _data.nwrk_devs:
                 _shel_comd: str = f'''
-                    nmcli --offline connection add
+                    /bin/nmcli --offline connection add
                         type ethernet
                         connection.id "{_cnct_name}"
                         connection.interface-name "{_nics_info.name}"
@@ -131,7 +131,7 @@ def setup_netman_devname(
                     """
             else:
                 _shel_comd: str = f'''
-                    nmcli --offline connection add
+                    /bin/nmcli --offline connection add
                         type ethernet
                         connection.id "{_cnct_name}"
                         connection.interface-name "{_nics_info.name}"
@@ -219,7 +219,7 @@ def setup_netman(info_syst) -> None:
             if _svex_path and _svex_path.exists():
                 service_mask([_svex_path.name, f"{_svex_path.stem}.socket"])
             if restart_service(srvc_name=_srvc_name):
-                _shel_comd: str = "nmcli connection reload"
+                _shel_comd: str = "/bin/nmcli connection reload"
                 _result: CompletedProcess = run_subprocess(_shel_comd)
                 if _result.returncode != 0 and _result.stderr:
                     print(_result.stderr)

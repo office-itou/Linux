@@ -33,8 +33,8 @@ def setup_network_interfaces(info_syst):
         _envs_list = os.environ.copy()
         _envs_list["_NWIF_PATH"] = str(_nwif_path)
         _shel_comd: str = r"""
-            sed -e '/^iface lo inet loopback$/q' 
-                -i "${_NWIF_PATH:?}"
+            /bin/sed -e '/^iface lo inet loopback$/q'
+                     -i "${_NWIF_PATH:?}"
         """
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
         if _result.returncode != 0 and _result.stderr:

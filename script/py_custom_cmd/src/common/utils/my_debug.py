@@ -8,7 +8,6 @@ from functools import wraps
 from types import FrameType
 from typing import Any
 
-
 # --- my library --------------------------------------------------------------
 # ruff: isort: off
 from common.utils import Color, infosystem, generate_comment, message_debug, eprint

@@ -3,7 +3,6 @@
 # --- Python library ----------------------------------------------------------
 import argparse
 
-
 # --- my library --------------------------------------------------------------
 # ruff: isort: off
 from common.utils import (
@@ -31,9 +30,11 @@ class Argument:
     # -------------------------------------------------------------------------
     # @debug_chk_cui
     def __init__(
-        self, description: str = "", list_args: list[dict[str, str]] = []
+        self, description: str = "", list_args: list[dict[str, str]] | None = None
     ) -> None:
         """Method for initializing the Argument class."""
+        if list_args is None:
+            list_args = []
         self.parser = argparse.ArgumentParser(f"{description}\n", allow_abbrev=False)
         for _line_arg in (*_ARGS_LIST, *list_args):
             if _line_arg:

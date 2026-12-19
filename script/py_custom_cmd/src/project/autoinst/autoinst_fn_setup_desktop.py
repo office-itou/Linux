@@ -14,8 +14,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
 
 
 # --- class and function ------------------------------------------------------
@@ -40,8 +39,8 @@ def setup_desktop(info_syst) -> None:
             file_origin(info_syst=info_syst, orig_path=_conf_path)
             _envs_list["_CONF_PATH"] = str(_conf_path)
             _shel_comd: str = r"""
-                sed -e '/^NoDisplay=.*/ s/^/#/' \
-                    -i "${_CONF_PATH}"
+                /bin/sed -e '/^NoDisplay=.*/ s/^/#/' \
+                         -i "${_CONF_PATH}"
             """
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:

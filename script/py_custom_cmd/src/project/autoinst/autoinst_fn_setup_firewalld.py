@@ -40,11 +40,11 @@ def setup_firewalld(info_syst) -> None:
         _envs_list = os.environ.copy()
         _envs_list["_SRVC_PATH"] = str(_srvc_path)
         _shel_comd = r"""
-            sed -e '/\[Unit\]/,/\[.*\]/                {' \
-                -e '/^Before=network-pre.target$/ s/^/#/' \
-                -e '/^Wants=network-pre.target$/  s/^/#/' \
-                -e '                                   }' \
-                -i "${_SRVC_PATH:?}"
+            /bin/sed -e '/\[Unit\]/,/\[.*\]/                {' \
+                     -e '/^Before=network-pre.target$/ s/^/#/' \
+                     -e '/^Wants=network-pre.target$/  s/^/#/' \
+                     -e '                                   }' \
+                     -i "${_SRVC_PATH:?}"
         """
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
         if _result.returncode != 0 and _result.stderr:
@@ -61,11 +61,11 @@ def setup_firewalld(info_syst) -> None:
             message_info(_caller, f"{'nic name':<10}:{_nics_info.name}", omit=True)
             if _nics_info.name == _data.nwrk_devs:
                 _shel_comd = rf'''
-                    firewall-offline-cmd
+                    /bin/firewall-offline-cmd
                         --quiet
                         --system-config="{_fwal_path}"
                         --new-zone="{_data.fwal_zone}" &&
-                    firewall-offline-cmd
+                    /bin/firewall-offline-cmd
                         --quiet
                         --system-config="{_fwal_path}"
                         --zone="{_data.fwal_zone}"
@@ -79,7 +79,7 @@ def setup_firewalld(info_syst) -> None:
                     # --- service ---------------------------------------------
                     for _name in _data.fwal_name:
                         _shel_comd += rf''' &&
-                            firewall-offline-cmd
+                            /bin/firewall-offline-cmd
                                 --quiet
                                 --system-config="{_fwal_path}"
                                 --zone="{_data.fwal_zone}"
@@ -91,7 +91,7 @@ def setup_firewalld(info_syst) -> None:
                     # --- port ------------------------------------------------
                     for _port in _data.fwal_port:
                         _shel_comd += rf''' &&
-                            firewall-offline-cmd
+                            /bin/firewall-offline-cmd
                                 --quiet
                                 --system-config="{_fwal_path}"
                                 --zone="{_data.fwal_zone}"
@@ -103,7 +103,7 @@ def setup_firewalld(info_syst) -> None:
                         '''
                         # --- icmp ------------------------------------------------
                         _shel_comd += rf''' &&
-                            firewall-offline-cmd
+                            /bin/firewall-offline-cmd
                                 --quiet
                                 --system-config="{_fwal_path}"
                                 --zone="{_data.fwal_zone}"
@@ -114,7 +114,7 @@ def setup_firewalld(info_syst) -> None:
                     '''
                 # --- ipv4: tftp ----------------------------------------------
                 _shel_comd += rf''' &&
-                    firewall-offline-cmd
+                    /bin/firewall-offline-cmd
                         --quiet
                         --system-config="{_fwal_path}"
                         --zone="{_data.fwal_zone}"
@@ -125,7 +125,7 @@ def setup_firewalld(info_syst) -> None:
                 '''
                 # --- ipv4: port ----------------------------------------------
                 _shel_comd += rf''' &&
-                    firewall-offline-cmd
+                    /bin/firewall-offline-cmd
                         --quiet
                         --system-config="{_fwal_path}"
                         --zone="{_data.fwal_zone}"
@@ -136,7 +136,7 @@ def setup_firewalld(info_syst) -> None:
                 '''
                 # --- target --------------------------------------------------
                 _shel_comd += rf''' &&
-                    firewall-offline-cmd
+                    /bin/firewall-offline-cmd
                         --quiet
                         --system-config="{_fwal_path}"
                         --zone="{_data.fwal_zone}"
@@ -144,7 +144,7 @@ def setup_firewalld(info_syst) -> None:
                 '''
             else:
                 _shel_comd = f"""
-                    firewall-offline-cmd
+                    /bin/firewall-offline-cmd
                         --system-config="{_fwal_path}"
                         --zone="{_data.drop_zone}"
                         --change-interface="{_nics_info.name}"

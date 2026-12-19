@@ -87,7 +87,7 @@ def setup_vmware(info_syst) -> None:
                 "0",
             ),
         ]
-        _shel_comd: str = r"vmware-hgfsclient"
+        _shel_comd: str = r"/bin/vmware-hgfsclient"
         _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0:
             _fmat_list: list[str] = [
@@ -130,7 +130,7 @@ def setup_vmware(info_syst) -> None:
             message_info(_caller, f"{'info':<10}:check mount", omit=True)
             if not _data.tget_chrt:
                 daemon_reload()
-                _shel_comd: str = rf"mount {str(_data.hgfs_path)}"
+                _shel_comd: str = rf"/bin/mount {str(_data.hgfs_path)}"
                 _result: CompletedProcess = run_subprocess(_shel_comd)
                 if _result.returncode == 0:
                     message_info(
@@ -145,8 +145,8 @@ def setup_vmware(info_syst) -> None:
                     _envs_list = os.environ.copy()
                     _envs_list["_FTAB_PATH"] = _ftab_path
                     _shel_comd: str = r"""
-                        sed -e "\%\.host:/% s/^/#/g" \
-                            -i "${_FTAB_PATH:?}"
+                        /bin/sed -e "\%\.host:/% s/^/#/g"
+                                 -i "${_FTAB_PATH:?}"
                     """
                     _result: CompletedProcess = run_subprocess(
                         _shel_comd, env=_envs_list

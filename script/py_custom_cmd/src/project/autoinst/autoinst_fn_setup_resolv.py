@@ -19,8 +19,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
 
 
 # --- class and function ------------------------------------------------------
@@ -75,7 +74,10 @@ def setup_resolv(info_syst) -> None:
                         _caller, f"{'caution':<10}:created:{_conf_path}", omit=True
                     )
                     os.remove(_conf_path)
-                    _link_path = f"../{delpath(base=_tget_path, path=_stub_path)}"
+                    _link_file: str = str(
+                        delpath(base=_tget_path, path=_stub_path)
+                    ).lstrip("/")
+                    _link_path: Path = Path(f"../{_link_file}")
                     message_info(
                         _caller, f"{'info':<10}:target :{_link_path}", omit=True
                     )

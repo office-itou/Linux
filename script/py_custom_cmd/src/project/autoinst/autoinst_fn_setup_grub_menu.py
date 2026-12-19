@@ -153,8 +153,8 @@ def setup_grub_menu(info_syst) -> None:
             message_info(_caller, f"{'info':<10}:grubby", omit=True)
             _envs_list["_SCRT_TEXT"] = str(_scrt_text)
             _shel_comd: str = r"""
-                grubby --update-kernel=ALL --remove-args="security apparmor selinux quiet vga" --args="${_SCRT_TEXT:?}"  2>&1 || true
-                grubby --info=ALL 2>&1 || true
+                /sbin/grubby --update-kernel=ALL --remove-args="security apparmor selinux quiet vga" --args="${_SCRT_TEXT:?}"  2>&1 || true;
+                /sbin/grubby --info=ALL 2>&1 || true
             """  # noqa: E501
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
@@ -168,16 +168,16 @@ def setup_grub_menu(info_syst) -> None:
             _envs_list["_PARM_DFLT"] = " ".join(_parm_dflt)
             _envs_list["_PARM_COMD"] = " ".join(_parm_comd)
             _shel_comd: str = r"""
-                sed -e '/^#*GRUB_TIMEOUT_STYLE.*$/          {s/^#//; h; s/^/#/; p; g; s/=.*$/="menu"/}'
-                    -e '/^#*GRUB_RECORDFAIL_TIMEOUT=.*$/    {s/^#//; h; s/^/#/; p; g; s/[0-9]\+$/10/}'
-                    -e '/^#*GRUB_TIMEOUT=.*$/               {s/^#//; h; s/^/#/; p; g; s/[0-9]\+$/3/ }'
-                    -e '/^#*GRUB_GFXMODE=.*$/               {s/^#//; h; s/^/#/; p; g; s/=.*$/="1920x1080,800x600,auto"/}'
-                    -e '/^#*GRUB_INIT_TUNE=.*$/             {s/^#//; h; s/^/#/; p; g; s/=.*$/="960 440 1 0 4 440 1"/}'
-                    -e '/^#*GRUB_CMDLINE_LINUX_DEFAULT=.*$/ {s/^#//; h; s/^/#/; p; g; s%=.*$%="'"${_PARM_DFLT:-}"'"%}'
-                    -e '/^#*GRUB_CMDLINE_LINUX=.*$/         {s/^#//; h; s/^/#/; p; g; s%=.*$%="'"${_PARM_COMD:-}"'"%}'
+                /bin/sed -e '/^#*GRUB_TIMEOUT_STYLE.*$/          {s/^#//; h; s/^/#/; p; g; s/=.*$/="menu"/}'
+                         -e '/^#*GRUB_RECORDFAIL_TIMEOUT=.*$/    {s/^#//; h; s/^/#/; p; g; s/[0-9]\+$/10/}'
+                         -e '/^#*GRUB_TIMEOUT=.*$/               {s/^#//; h; s/^/#/; p; g; s/[0-9]\+$/3/ }'
+                         -e '/^#*GRUB_GFXMODE=.*$/               {s/^#//; h; s/^/#/; p; g; s/=.*$/="1920x1080,800x600,auto"/}'
+                         -e '/^#*GRUB_INIT_TUNE=.*$/             {s/^#//; h; s/^/#/; p; g; s/=.*$/="960 440 1 0 4 440 1"/}'
+                         -e '/^#*GRUB_CMDLINE_LINUX_DEFAULT=.*$/ {s/^#//; h; s/^/#/; p; g; s%=.*$%="'"${_PARM_DFLT:-}"'"%}'
+                         -e '/^#*GRUB_CMDLINE_LINUX=.*$/         {s/^#//; h; s/^/#/; p; g; s%=.*$%="'"${_PARM_COMD:-}"'"%}'
                   "${_ORIG_PATH:?}"
                 > "${_CONF_PATH:?}";
-                diff --suppress-common-lines --expand-tabs "${_ORIG_PATH:?}" "${_CONF_PATH:?}" || true
+                /bin/diff --suppress-common-lines --expand-tabs "${_ORIG_PATH:?}" "${_CONF_PATH:?}" || true
             """  # noqa: E501
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
@@ -215,12 +215,12 @@ def setup_grub_menu(info_syst) -> None:
             if shutil.which("grub-mkconfig"):
                 message_info(_caller, f"{'info':<10}:grub-mkconfig", omit=True)
                 _shel_comd: str = (
-                    r'grub-mkconfig --output="${_GRUB_PATH:?}" 2>&1 || true'
+                    r'/sbin/grub-mkconfig --output="${_GRUB_PATH:?}" 2>&1 || true'
                 )
             elif shutil.which("grub2-mkconfig"):
                 message_info(_caller, f"{'info':<10}:grub2-mkconfig", omit=True)
                 _shel_comd: str = (
-                    r'grub2-mkconfig --output="${_GRUB_PATH:?}" 2>&1 || true'
+                    r'/sbin/grub2-mkconfig --output="${_GRUB_PATH:?}" 2>&1 || true'
                 )
             if _shel_comd:
                 _envs_list["_GRUB_PATH"] = str(_grub_path)

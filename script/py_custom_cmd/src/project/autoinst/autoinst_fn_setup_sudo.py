@@ -86,13 +86,13 @@ def setup_sudo(info_syst) -> None:
             _envs_list: dict[str, str] = os.environ.copy()
             _envs_list["_WORK_PATH"] = str(_work_path)
             _shel_comd: str = r"""
-                visudo -q -c -f "${_WORK_PATH}"
+                /sbin/visudo -q -c -f "${_WORK_PATH}"
             """
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
                 print(_result.stderr)
                 message_info(_caller, f"{'failed':<10}:{_work_path}", omit=True)
-                _shel_comd: str = r'visudo -c -f "${_WORK_PATH:?}" || true'
+                _shel_comd: str = r'/sbin/visudo -c -f "${_WORK_PATH:?}" || true'
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:
                     print(_result.stderr)
@@ -107,8 +107,8 @@ def setup_sudo(info_syst) -> None:
                 _envs_list: dict[str, str] = os.environ.copy()
                 _envs_list["_LCAL_PATH"] = str(_lcal_path)
                 _shel_comd: str = r"""
-                    chown --changes root:root "${_LCAL_PATH:?}";
-                    chmod --changes 0440 "${_LCAL_PATH:?}"
+                    /bin/chown --changes root:root "${_LCAL_PATH:?}";
+                    /bin/chmod --changes 0440 "${_LCAL_PATH:?}"
                 """
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:
@@ -122,8 +122,8 @@ def setup_sudo(info_syst) -> None:
                 _envs_list["_CONF_PATH"] = str(_conf_path)
                 _envs_list["_WORK_PATH"] = str(_work_path)
                 _shel_comd: str = r"""
-                    sed -e '/^Defaults[ \t]\+targetpw[ \t]*/ s/^/#/'                 \
-                        -e '/^ALL[ \t]\+ALL=(ALL\(\|:ALL\))[ \t]\+ALL[ \t]*/ s/^/#/' \
+                    /bin/sed -e '/^Defaults[ \t]\+targetpw[ \t]*/ s/^/#/'
+                             -e '/^ALL[ \t]\+ALL=(ALL\(\|:ALL\))[ \t]\+ALL[ \t]*/ s/^/#/'
                         ${_CONF_PATH:?}
                     >   ${_WORK_PATH:?}
                 """
@@ -132,13 +132,13 @@ def setup_sudo(info_syst) -> None:
                     print(_result.stderr)
                 file_backup(info_syst=info_syst, orig_path=_lcal_path, mode="init")
                 _shel_comd: str = r"""
-                    visudo -q -c -f "${_WORK_PATH}"
+                    /sbin/visudo -q -c -f "${_WORK_PATH}"
                 """
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:
                     print(_result.stderr)
                     message_info(_caller, f"{'failed':<10}:{_work_path}", omit=True)
-                    _shel_comd: str = r'visudo -c -f "${_WORK_PATH:?}" || true'
+                    _shel_comd: str = r'/sbin/visudo -c -f "${_WORK_PATH:?}" || true'
                     _result: CompletedProcess = run_subprocess(
                         _shel_comd, env=_envs_list
                     )
@@ -150,8 +150,8 @@ def setup_sudo(info_syst) -> None:
                         file_backup(info_syst=info_syst, orig_path=_conf_path)
                         file_origin(info_syst=info_syst, orig_path=_conf_path)
                     _shel_comd: str = r"""
-                        chown --changes root:root "${_CONF_PATH:?}";
-                        chmod --changes 0440 "${_CONF_PATH:?}"
+                        /bin/chown --changes root:root "${_CONF_PATH:?}";
+                        /bin/chmod --changes 0440 "${_CONF_PATH:?}"
                     """
                     _result: CompletedProcess = run_subprocess(
                         _shel_comd, env=_envs_list

@@ -18,8 +18,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
 
 
 # --- class and function ------------------------------------------------------
@@ -64,7 +63,7 @@ def setup_dconf(info_syst) -> None:
         _envs_list: dict[str, str] = os.environ.copy()
         _envs_list["_OUTP_DIRS"] = str(_outp_dirs)
         _envs_list["_CONF_PATH"] = str(_conf_path)
-        _shel_comd: str = r'dconf compile "${_OUTP_DIRS:?}" "${_CONF_PATH%/*}" || true'
+        _shel_comd: str = r'/bin/dconf compile "${_OUTP_DIRS:?}" "${_CONF_PATH%/*}" || true'
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
@@ -90,7 +89,7 @@ def setup_dconf(info_syst) -> None:
             file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- terminal --------------------------------------------------------
         _uuid_text: str = ""
-        _shel_comd: str = r"gsettings get org.gnome.Terminal.ProfilesList default"
+        _shel_comd: str = r"/bin/gsettings get org.gnome.Terminal.ProfilesList default"
         _result: CompletedProcess = run_subprocess(_shel_comd)
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
@@ -136,7 +135,7 @@ def setup_dconf(info_syst) -> None:
             _envs_list["_OUTP_DIRS"] = str(_outp_dirs)
             _envs_list["_CONF_PATH"] = str(_conf_path)
             _shel_comd: str = (
-                r'dconf compile "${_OUTP_DIRS:?}" "${_CONF_PATH%/*}" || true'
+                r'/bin/dconf compile "${_OUTP_DIRS:?}" "${_CONF_PATH%/*}" || true'
             )
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:

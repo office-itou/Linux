@@ -120,7 +120,7 @@ def package_install(info_syst) -> None:
             _envs_list = os.environ.copy()
             _envs_list["_PAKG_LIST"] = _pakg_list
             _shel_comd: str = r"""
-                LANG=C dpkg-query --no-pager --show --showformat='${Status}\t${Architecture}\t${binary:Package}\n' "${_PAKG_LIST[@]:-}" 2>&1 | \
+                LANG=C /bin/dpkg-query --no-pager --show --showformat='${Status}\t${Architecture}\t${binary:Package}\n' "${_PAKG_LIST[@]:-}" 2>&1 |
                 awk '!/^install[ \t]+ok[ \t]+installed[ \t]+/ {gsub(/^.+[ \t]/,""); print}'
             """  # noqa: E501
             _result: CompletedProcess = run_subprocess(_shel_comd)
@@ -130,11 +130,11 @@ def package_install(info_syst) -> None:
                 _find_list: list[str] = [s for s in str(_result.stdout).splitlines()]
                 _envs_list["_FIND_LIST"] = _find_list
                 _shel_comd: str = r"""
-                    apt-get --quiet              update                        && \
-                    apt-get --quiet --assume-yes install "${_FINMD_LIST[@]:-}" && \
-                    apt-get --quiet --assume-yes autoremove                    && \
-                    apt-get --quiet --assume-yes autoclean                     && \
-                    apt-get --quiet --assume-yes clean
+                    /bin/apt-get --quiet              update                        &&
+                    /bin/apt-get --quiet --assume-yes install "${_FINMD_LIST[@]:-}" &&
+                    /bin/apt-get --quiet --assume-yes autoremove                    &&
+                    /bin/apt-get --quiet --assume-yes autoclean                     &&
+                    /bin/apt-get --quiet --assume-yes clean
                 """
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:

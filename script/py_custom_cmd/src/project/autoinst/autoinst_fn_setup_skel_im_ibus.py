@@ -17,8 +17,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
 
 
 # --- class and function ------------------------------------------------------
@@ -65,7 +64,7 @@ def setup_skel_im_ibus(info_syst) -> None:
                 _envs_list["_OUTP_DIRS"] = str(_outp_dirs)
                 _envs_list["_ISRC_PATH"] = str(_isrc_path)
                 _shel_comd: str = r"""
-                    dconf compile "${_outp_dirs}" "${_ISRC_PATH%/*}" || true
+                    /bin/dconf compile "${_outp_dirs}" "${_ISRC_PATH%/*}" || true
                 """
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:

@@ -44,7 +44,7 @@ def setup_ssh(info_syst) -> None:
         _envs_list: dict[str, str] = os.environ.copy()
         _envs_list["_PSWD_PATH"] = str(_pswd_path)
         _shel_comd: str = r"""
-            awk -F ':' 'BEGIN {ret="yes"}
+            /bin/awk -F ':' 'BEGIN {ret="yes"}
             {
                 if (($1 != "root") && ($4 >= 1000) && ($4 < "65534") && ($7 !~ /nologin|false/)) {
                     ret="no";

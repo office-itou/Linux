@@ -47,13 +47,13 @@ def setup_dnsmasq(info_syst) -> None:
         if _find_text not in _read_text:
             _envs_list["_SRVC_PATH"] = str(_srvc_path)
             _shel_comd = r"""
-                sed -e '/^\[Unit\]$/,/^\[.\+\]/                       {' \
-                    -e '/^Requires=/                            s/^/#/g' \
-                    -e '/^After=/                               s/^/#/g' \
-                    -e '/^Description=/a Requires=network-online.target' \
-                    -e '/^Description=/a After=network-online.target'    \
-                    -e '                                              }' \
-                    -i "${_SRVC_PATH:?}"
+                /bin/sed -e '/^\[Unit\]$/,/^\[.\+\]/                       {' \
+                         -e '/^Requires=/                            s/^/#/g' \
+                         -e '/^After=/                               s/^/#/g' \
+                         -e '/^Description=/a Requires=network-online.target' \
+                         -e '/^Description=/a After=network-online.target'    \
+                         -e '                                              }' \
+                         -i "${_SRVC_PATH:?}"
             """
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
@@ -66,9 +66,9 @@ def setup_dnsmasq(info_syst) -> None:
             file_origin(info_syst=info_syst, orig_path=_conf_path)
             _envs_list["_CONF_PATH"] = str(_conf_path)
             _shel_comd = r"""
-                sed -e 's/^#\(IGNORE_RESOLVCONF\)=.*$/\1=yes/' \
-                    -e 's/^#\(DNSMASQ_EXCEPT\)=.*$/\1="lo"/'   \
-                    -i "${_CONF_PATH:?}"
+                /bin/sed -e 's/^#\(IGNORE_RESOLVCONF\)=.*$/\1=yes/' \
+                         -e 's/^#\(DNSMASQ_EXCEPT\)=.*$/\1="lo"/'   \
+                         -i "${_CONF_PATH:?}"
             """
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
@@ -141,8 +141,8 @@ def setup_dnsmasq(info_syst) -> None:
         if _data.ipv4_auto:
             _envs_list["_CONF_PATH"] = str(_conf_path)
             _shel_comd = r"""
-                sed -e '/^interface=/ s/^/#/g' \
-                    -i "${_CONF_PATH:?}"
+                /bin/sed -e '/^interface=/ s/^/#/g' \
+                         -i "${_CONF_PATH:?}"
             """
             _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
             if _result.returncode != 0 and _result.stderr:
@@ -222,13 +222,13 @@ def setup_dnsmasq(info_syst) -> None:
         _dirs_path: Path = addpath(base="", path=Path("/etc/dnsmasq.d"))
         _envs_list["_DIRS_PATH"] = str(_dirs_path)
         _shel_comd = r"""
-            cat "${_DIRS_PATH:?}"/*          | \
-            sed -ne '/^[^#]/              {'   \
-                -e  's/#.*$//g             '   \
-                -e  's/^\([^=]\+=\).*$/\1/g'   \
-                -e  's/ \+$//g             '   \
-                -e  'p                    }' | \
-            sed -e ':l; N; s/[\r\n]\+/\\|/; b l' || true \
+            /bin/cat "${_DIRS_PATH:?}"/*          | \
+            /bin/sed -ne '/^[^#]/              {'   \
+                     -e  's/#.*$//g             '   \
+                     -e  's/^\([^=]\+=\).*$/\1/g'   \
+                     -e  's/ \+$//g             '   \
+                     -e  'p                    }' | \
+            /bin/sed -e ':l; N; s/[\r\n]\+/\\|/; b l' || true \
         """
         _find_parm: str = ""
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
@@ -240,8 +240,8 @@ def setup_dnsmasq(info_syst) -> None:
         _envs_list["_FIND_PARM"] = _find_parm
         _envs_list["_CONF_PATH"] = _conf_path
         _shel_comd = r"""
-            sed -e '/^\('"${_FIND_PARM:?}"'\)/ s/^/#/g' \
-                -i "${_CONF_PATH:?}"
+            /bin/sed -e '/^\('"${_FIND_PARM:?}"'\)/ s/^/#/g' \
+                     -i "${_CONF_PATH:?}"
         """
         _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
         if _result.returncode != 0 and _result.stderr:

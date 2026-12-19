@@ -19,8 +19,8 @@
 |    o    | autoinst_fn_mkdir_share.py            | test_cmd_mkdir_share.py               |
 |    -    | autoinst_fn_package_install.py        |                                       |
 |    -    | autoinst_fn_package_update.py         |                                       |
-|    -    | autoinst_fn_setup_apache.py           | test_cmd_apache2.py                   |
-|    -    | autoinst_fn_setup_apparmor.py         | test_cmd_apparmor.py                  |
+|    o    | autoinst_fn_setup_apache.py           | test_cmd_apache2.py                   |
+|    o    | autoinst_fn_setup_apparmor.py         | test_cmd_apparmor.py                  |
 |    -    | autoinst_fn_setup_blacklist.py        |                                       |
 |    -    | autoinst_fn_setup_chronyd.py          |                                       |
 |    -    | autoinst_fn_setup_clamav.py           |                                       |
@@ -43,7 +43,7 @@
 |    -    | autoinst_fn_setup_nfs.py              |                                       |
 |    -    | autoinst_fn_setup_resolv.py           |                                       |
 |    -    | autoinst_fn_setup_samba.py            |                                       |
-|    -    | autoinst_fn_setup_selinux.py          |                                       |
+|    -    | autoinst_fn_setup_selinux.py          | test_cmd_selinux.py                   |
 |    -    | autoinst_fn_setup_service.py          |                                       |
 |    -    | autoinst_fn_setup_skel_copy.py        |                                       |
 |    -    | autoinst_fn_setup_skel_im_fcitx5.py   |                                       |

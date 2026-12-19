@@ -324,9 +324,12 @@ class InfoSystemParameter:
                                 self.data.ipv4_auto = True
                             case _:
                                 _list = str(_val_str + ":" * 8).split(":")
-                                self.data.ipv4_auto = (
-                                    False if "static" in _list[6] else True
-                                )
+                                self.data.ipv4_auto = True
+                                if (
+                                    "static" in _list[6]
+                                    or "none" in _list[6].split(",")[0]
+                                ):
+                                    self.data.ipv4_auto = False
                                 if _list[0]:
                                     self.data.ipv4_addr = _list[0]
                                 if _list[2]:
@@ -345,15 +348,15 @@ class InfoSystemParameter:
                                     self.data.nwrk_devs = _list[5]
                                 if _list[7]:
                                     self.data.ipv4_nsvr = _list[7]
-                    #else:
-                        #self.data.ipv4_auto = None
-                        #self.data.ipv4_addr = ""
-                        #self.data.ipv4_gway = ""
-                        #self.data.ipv4_mask = ""
-                        #self.data.nwrk_host = ""
-                        #self.data.nwrk_wgrp = ""
-                        #self.data.nwrk_devs = ""
-                        #self.data.ipv4_nsvr = ""
+                    # else:
+                    # self.data.ipv4_auto = None
+                    # self.data.ipv4_addr = ""
+                    # self.data.ipv4_gway = ""
+                    # self.data.ipv4_mask = ""
+                    # self.data.nwrk_host = ""
+                    # self.data.nwrk_wgrp = ""
+                    # self.data.nwrk_devs = ""
+                    # self.data.ipv4_nsvr = ""
                 case "ifcfg":
                     _list = str(_val_str + "=" * 1).split("=")
                     self.data.nwrk_devs = _list[1]

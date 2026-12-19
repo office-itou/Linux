@@ -50,7 +50,9 @@ TARGET_SCRIPT = test_cmd.py \
                 test_cmd_netman.py \
                 test_cmd_netplan.py \
                 test_cmd_network.py \
-                test_cmd_nic_info.py
+                test_cmd_nic_info.py \
+                test_cmd_samba.py \
+				test_cmd_selinux.py
 
 TARGET_EXES   = $(TARGET_SCRIPT:.py=)
 
@@ -178,6 +180,7 @@ test_cmd_apache2                         :   IMPORT_PKGS     = \
                                                 --hidden-import="test_def_module" \
                                                 --hidden-import="test_def_mylib" \
                                                 --hidden-import="test_def_pylib" \
+                                                --hidden-import="test_fn_initialize" \
                                                 --hidden-import="test_fn_run_shell_cmd"
 test_cmd_apache2                         :   ADD_DATA_FILE   = \
                                                 --add-data="common.cfg:."
@@ -216,7 +219,7 @@ test_cmd_apparmor                        :   IMPORT_PKGS     = \
                                                 --hidden-import="test_def_module" \
                                                 --hidden-import="test_def_mylib" \
                                                 --hidden-import="test_def_pylib" \
-                                                --hidden-import="test_fn_run_shell_cmd"
+                                                --hidden-import="test_fn_initialize"
 test_cmd_apparmor                        :   ADD_DATA_FILE   = \
                                                 --add-data="common.cfg:."
 test_cmd_apparmor                        :   BUILD_WINTYPE   = $(CFG_CUI)
@@ -487,6 +490,83 @@ test_cmd_nic_info                        :   ADD_DATA_FILE   = \
                                                 --add-data="common.cfg:."
 test_cmd_nic_info                        :   BUILD_WINTYPE   = $(CFG_CUI)
 test_cmd_nic_info                        :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
+
+# --- test_cmd_samba.py (CUI Mode) --------------------------------------
+test_cmd_samba                           :   IMPORT_PKGS     = \
+                                                --hidden-import="common.shared.my_func_init_comp" \
+                                                --hidden-import="common.utils.my_argument" \
+                                                --hidden-import="common.utils.my_cat" \
+                                                --hidden-import="common.utils.my_cmd_download" \
+                                                --hidden-import="common.utils.my_cmdline" \
+                                                --hidden-import="common.utils.my_colors" \
+                                                --hidden-import="common.utils.my_command" \
+                                                --hidden-import="common.utils.my_config" \
+                                                --hidden-import="common.utils.my_debug" \
+                                                --hidden-import="common.utils.my_distribution" \
+                                                --hidden-import="common.utils.my_error" \
+                                                --hidden-import="common.utils.my_file_api" \
+                                                --hidden-import="common.utils.my_format" \
+                                                --hidden-import="common.utils.my_hypervisor" \
+                                                --hidden-import="common.utils.my_infofile" \
+                                                --hidden-import="common.utils.my_infonet" \
+                                                --hidden-import="common.utils.my_json" \
+                                                --hidden-import="common.utils.my_language" \
+                                                --hidden-import="common.utils.my_markdown" \
+                                                --hidden-import="common.utils.my_mem_usage" \
+                                                --hidden-import="common.utils.my_message" \
+                                                --hidden-import="common.utils.my_path" \
+                                                --hidden-import="common.utils.my_process" \
+                                                --hidden-import="common.utils.my_service" \
+                                                --hidden-import="common.utils.my_string" \
+                                                --hidden-import="common.utils.my_time" \
+                                                --hidden-import="test_cmd_samba" \
+                                                --hidden-import="test_def_module" \
+                                                --hidden-import="test_def_mylib" \
+                                                --hidden-import="test_def_pylib" \
+                                                --hidden-import="test_fn_initialize"
+test_cmd_samba                           :   ADD_DATA_FILE   = \
+                                                --add-data="common.cfg:."
+test_cmd_samba                           :   BUILD_WINTYPE   = $(CFG_CUI)
+test_cmd_samba                           :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
+
+# --- test_cmd_selinux.py (CUI Mode) --------------------------------------
+test_cmd_selinux                         :   IMPORT_PKGS     = \
+                                                --hidden-import="common.shared.my_func_init_comp" \
+                                                --hidden-import="common.utils.my_argument" \
+                                                --hidden-import="common.utils.my_cat" \
+                                                --hidden-import="common.utils.my_cmd_download" \
+                                                --hidden-import="common.utils.my_cmdline" \
+                                                --hidden-import="common.utils.my_colors" \
+                                                --hidden-import="common.utils.my_command" \
+                                                --hidden-import="common.utils.my_config" \
+                                                --hidden-import="common.utils.my_debug" \
+                                                --hidden-import="common.utils.my_distribution" \
+                                                --hidden-import="common.utils.my_error" \
+                                                --hidden-import="common.utils.my_file_api" \
+                                                --hidden-import="common.utils.my_format" \
+                                                --hidden-import="common.utils.my_hypervisor" \
+                                                --hidden-import="common.utils.my_infofile" \
+                                                --hidden-import="common.utils.my_infonet" \
+                                                --hidden-import="common.utils.my_json" \
+                                                --hidden-import="common.utils.my_language" \
+                                                --hidden-import="common.utils.my_markdown" \
+                                                --hidden-import="common.utils.my_mem_usage" \
+                                                --hidden-import="common.utils.my_message" \
+                                                --hidden-import="common.utils.my_path" \
+                                                --hidden-import="common.utils.my_process" \
+                                                --hidden-import="common.utils.my_service" \
+                                                --hidden-import="common.utils.my_string" \
+                                                --hidden-import="common.utils.my_time" \
+                                                --hidden-import="test_cmd_selinux" \
+                                                --hidden-import="test_def_module" \
+                                                --hidden-import="test_def_mylib" \
+                                                --hidden-import="test_def_pylib" \
+                                                --hidden-import="test_fn_initialize" \
+                                                --hidden-import="test_fn_run_shell_cmd"
+test_cmd_selinux                         :   ADD_DATA_FILE   = \
+                                                --add-data="common.cfg:."
+test_cmd_selinux                         :   BUILD_WINTYPE   = $(CFG_CUI)
+test_cmd_selinux                         :   EXCLUDE_PKGS    = $(EXCLUDE_CUI)
 
 
 # =============================================================================

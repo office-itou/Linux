@@ -185,6 +185,7 @@ autoinstall:
   - firewalld                           # dynamically managed firewall with support for network zones
   - traceroute                          # Traces the route taken by packets over an IPv4/IPv6 network
   - network-manager                     # network management framework (daemon and userspace tools)
+  - netplan.io                          # Declarative network configuration for various backends at runtime
   - bash-completion                     # programmable completion for the bash shell
   - build-essential                     # Informational list of build-essential packages
   - wget                                # retrieves files from the web
