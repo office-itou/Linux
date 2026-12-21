@@ -121,7 +121,7 @@ def setup_connman(info_syst) -> None:
 					Modified=
 				""")
             fwrite(dest_path=_conf_path, data=_writ_text, text=True, backup=False)
-            os.chmod(_conf_path, 0o600)
+            os.chmod(_conf_path, mode=0o600)
             file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- /etc/network/interfaces -----------------------------------------
         setup_network_interfaces(info_syst)

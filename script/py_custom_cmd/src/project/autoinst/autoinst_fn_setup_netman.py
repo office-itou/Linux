@@ -75,7 +75,7 @@ def setup_netman_no_devname(
                     backup=False,
                 )
                 shutil.chown(path=_conf_path, user="root", group="root")
-                os.chmod(_conf_path, 0o600)
+                os.chmod(_conf_path, mode=0o600)
                 file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
@@ -152,7 +152,7 @@ def setup_netman_devname(
                     backup=False,
                 )
                 shutil.chown(path=_cnct_path, user="root", group="root")
-                os.chmod(_cnct_path, 0o600)
+                os.chmod(_cnct_path, mode=0o600)
                 file_backup(info_syst=info_syst, orig_path=_cnct_path, mode="init")
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)

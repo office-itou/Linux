@@ -194,9 +194,9 @@ def get_conf_file(info_syst) -> None:
                             )
         if _dest_path.exists():
             if "/script/" in str(_tget_urls):
-                os.chmod(_dest_path, 0o755)
+                os.chmod(_dest_path, mode=0o755)
             else:
-                os.chmod(_dest_path, 0o644)
+                os.chmod(_dest_path, mode=0o644)
 
 
 # --- eof ---------------------------------------------------------------------

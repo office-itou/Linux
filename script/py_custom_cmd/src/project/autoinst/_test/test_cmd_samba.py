@@ -70,12 +70,14 @@ def main():
         message_info(_caller, f"{'_tget_path':<10}:{_tget_path}", omit=True)
         # --- function test ---------------------------------------------------
         message_info(_caller, f"{'chroot':<10}:start ({_tget_path})", omit=True)
-        mkdir_share(info_syst=_info_syst)
+        if False:
+            mkdir_share(info_syst=_info_syst)
         _srvc_list: list[str] = ["smbd.service", "smb.service"]
         _srvc_path: Path = find_serivce(tget_path=None, srvc_list=_srvc_list)
         _srvc_name = _srvc_path.name
         _srvc_type: str = _srvc_name.split(".")[0]
-        _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/samba/smb.conf"))
+        _conf_file: str = "/etc/samba/smb.conf"
+        _conf_path: Path = addpath(base=_tget_path, path=Path(_conf_file))
         if not _conf_path.exists():
             _inst_pakg: str = "samba smbclient cifs-utils libnss-winbind'"
             _exec_comd: str = (
@@ -93,7 +95,7 @@ def main():
         # --- result ----------------------------------------------------------
         _diff_list: list[str] = [
             "/etc/nsswitch.conf",
-            _conf_path,
+            _conf_file,
         ]
         for _diff_file in _diff_list:
             _orig_file: str = f"{_data.orig_path}/{str(_diff_file).lstrip('/')}"
@@ -106,6 +108,24 @@ def main():
                 _shel_comd: str = r'diff "${_ORIG_PATH:?}" "${_DIFF_PATH:?}"'
                 print("*" * 80)
                 print(f"diff:{_diff_file}")
+                _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+                if _result.returncode != 0 and _result.stderr:
+                    print(_result.stderr)
+                elif _result.stdout:
+                    print(_result.stdout)
+        _file_list: list[str] = [
+            "/etc/nsswitch.conf",
+            _conf_file,
+        ]
+        for _file_name in _file_list:
+            _file_path: Path = addpath(base=_tget_path, path=Path(_file_name))
+            if _file_path and _file_path.exists():
+                print("*" * 80)
+                _envs_list["_FILE_PATH"] = str(_file_path)
+                _shel_comd: str = r"""
+                    ls -l "${_FILE_PATH:?}";
+                    cat "${_FILE_PATH:?}"
+                """
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:
                     print(_result.stderr)

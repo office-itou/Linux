@@ -4,10 +4,10 @@
 import mimetypes  # ⭕ magic の代わりに標準の mimetypes をインポート
 import re
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass, fields
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Callable
 
 # --- my library --------------------------------------------------------------
 from common.utils import (
@@ -160,7 +160,7 @@ def get_infofile(target_path: str) -> FileData:
                 _data.volume = label
         # タイムスタンプとファイルサイズの設定
         _data.tmstamp = datetime.fromtimestamp(
-            _path.stat().st_mtime, tz=timezone.utc
+            _path.stat().st_mtime, tz=UTC
         ).isoformat()
         _data.size = _path.stat().st_size
     return _data
@@ -199,7 +199,7 @@ def get_partition_type(target_path: str) -> str:
                 return "gpt"
             elif is_iso9660 or has_valid_partition:
                 return "dos"
-    except Exception:
+    except Exception:  # noqa: BLE001
         return "unknown"
     return "unknown"
 

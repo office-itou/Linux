@@ -21,19 +21,19 @@
 |    -    | autoinst_fn_package_update.py         |                                       |
 |    o    | autoinst_fn_setup_apache.py           | test_cmd_apache2.py                   |
 |    o    | autoinst_fn_setup_apparmor.py         | test_cmd_apparmor.py                  |
-|    -    | autoinst_fn_setup_blacklist.py        |                                       |
-|    -    | autoinst_fn_setup_chronyd.py          |                                       |
-|    -    | autoinst_fn_setup_clamav.py           |                                       |
+|    ･    | autoinst_fn_setup_blacklist.py        |                                       |
+|    ･    | autoinst_fn_setup_chronyd.py          |                                       |
+|    ･    | autoinst_fn_setup_clamav.py           |                                       |
 |    o    | autoinst_fn_setup_connman.py          | test_cmd_connman.py                   |
 |    -    | autoinst_fn_setup_dconf.py            |                                       |
 |    -    | autoinst_fn_setup_desktop.py          |                                       |
-|    -    | autoinst_fn_setup_dnsmasq.py          |                                       |
+|    o    | autoinst_fn_setup_dnsmasq.py          | test_cmd_dnsmasq.py                   |
 |    o    | autoinst_fn_setup_firewalld.py        | test_cmd_firewalld.py                 |
 |    -    | autoinst_fn_setup_grub_menu.py        |                                       |
-|    -    | autoinst_fn_setup_hostname.py         |                                       |
-|    -    | autoinst_fn_setup_hosts.py            |                                       |
+|    -    | autoinst_fn_setup_hostname.py         | test_cmd_network.py                   |
+|    -    | autoinst_fn_setup_hosts.py            | test_cmd_network.py                   |
 |    -    | autoinst_fn_setup_input_method.py     |                                       |
-|    -    | autoinst_fn_setup_ipfilter.py         |                                       |
+|    ･    | autoinst_fn_setup_ipfilter.py         |                                       |
 |    -    | autoinst_fn_setup_locale.py           |                                       |
 |    -    | autoinst_fn_setup_module_ipxe.py      |                                       |
 |    -    | autoinst_fn_setup_nbd.py              |                                       |
@@ -41,9 +41,9 @@
 |    o    | autoinst_fn_setup_netplan.py          | test_cmd_netplan.py                   |
 |    o    | autoinst_fn_setup_network.py          | test_cmd_network.py                   |
 |    -    | autoinst_fn_setup_nfs.py              |                                       |
-|    -    | autoinst_fn_setup_resolv.py           |                                       |
-|    -    | autoinst_fn_setup_samba.py            |                                       |
-|    -    | autoinst_fn_setup_selinux.py          | test_cmd_selinux.py                   |
+|    o    | autoinst_fn_setup_resolv.py           | test_cmd_resolv.py                    |
+|    o    | autoinst_fn_setup_samba.py            | test_cmd_samba.py                     |
+|    o    | autoinst_fn_setup_selinux.py          | test_cmd_selinux.py                   |
 |    -    | autoinst_fn_setup_service.py          |                                       |
 |    -    | autoinst_fn_setup_skel_copy.py        |                                       |
 |    -    | autoinst_fn_setup_skel_im_fcitx5.py   |                                       |
@@ -52,7 +52,7 @@
 |    -    | autoinst_fn_setup_skel_user.py        |                                       |
 |    -    | autoinst_fn_setup_ssh.py              |                                       |
 |    -    | autoinst_fn_setup_sudo.py             |                                       |
-|    -    | autoinst_fn_setup_tcp_wrapper.py      |                                       |
+|    -    | autoinst_fn_setup_tcp_wrapper.py      | test_cmd_network.py                   |
 |    -    | autoinst_fn_setup_timesyncd.py        |                                       |
 |    -    | autoinst_fn_setup_vmware.py           |                                       |
 |    -    | autoinst_fn_setup_wireplumber.py      |                                       |

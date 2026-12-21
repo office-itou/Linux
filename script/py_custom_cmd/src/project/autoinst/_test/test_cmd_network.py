@@ -34,12 +34,9 @@ from common.utils import (
 # --- import module -----------------------------------------------------------
 # ruff: isort: off
 from autoinst_fn_initialize import initialize
-from autoinst_fn_setup_network import (
-    setup_network_interfaces,
-    get_range_ipv4,
-    get_range_ipv6,
-    get_range_link,
-)
+from autoinst_fn_setup_hostname import setup_hostname
+from autoinst_fn_setup_hosts import setup_hosts
+from autoinst_fn_setup_tcp_wrapper import setup_tcp_wrapper
 # ruff: isort: on
 
 # --- import library ----------------------------------------------------------
@@ -72,13 +69,15 @@ def main():
         _conf_path: Path = Path("common.cfg")
         message_info(_caller, f"{'_tget_path':<10}:{_tget_path}", omit=True)
         # --- function test ---------------------------------------------------
-        setup_network_interfaces(info_syst=_info_syst)
-        print(f"get_range_ipv4:{get_range_ipv4(info_syst=_info_syst)}")
-        print(f"get_range_ipv6:{get_range_ipv6(info_syst=_info_syst)}")
-        print(f"get_range_link:{get_range_link(info_syst=_info_syst)}")
+        setup_hostname(info_syst=_info_syst)
+        setup_hosts(info_syst=_info_syst)
+        setup_tcp_wrapper(info_syst=_info_syst)
         # --- result ----------------------------------------------------------
         _diff_list: list[str] = [
-            "/etc/network/interfaces",
+            "/etc/hostname",
+            "/etc/hosts",
+            "/etc/hosts.allow",
+            "/etc/hosts.deny",
         ]
         for _diff_file in _diff_list:
             _orig_file: str = f"{_data.orig_path}/{str(_diff_file).lstrip('/')}"
@@ -93,6 +92,25 @@ def main():
                 print(f"diff:{_diff_file}")
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:
+                    print(_result.stderr)
+                elif _result.stdout:
+                    print(_result.stdout)
+        for _file_name in _diff_list:
+            _file_path: Path = addpath(base=_tget_path, path=Path(_file_name))
+            if _file_path and _file_path.exists():
+                print("*" * 80)
+                _envs_list["_FILE_PATH"] = str(_file_path)
+                _shel_comd: str = r"""
+                    ls -l "${_FILE_PATH:?}";
+                    cat "${_FILE_PATH:?}";
+                """
+                _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+                if _result.returncode != 0 and _result.stderr:
+                    print(_result.stderr)
+                elif _result.stderr and _result.stdout:
+                    print(_result.stdout)
+                    print(_result.stderr)
+                elif _result.stderr:
                     print(_result.stderr)
                 elif _result.stdout:
                     print(_result.stdout)

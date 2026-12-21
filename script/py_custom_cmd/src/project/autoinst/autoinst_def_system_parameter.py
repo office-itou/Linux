@@ -62,7 +62,6 @@ class SystemParameterData:
     samb_gadm: str = "sambaadmin"  # admin group
     samb_nssw: list[str] = field(
         default_factory=lambda: [
-            "wins",
             "mdns_minimal",
             "mdns4_minimal",
             "[NOTFOUND=return]",
@@ -115,6 +114,10 @@ class SystemParameterData:
             "ntp3.jst.mfeed.ad.jp",
         ]
     )
+    # --- network parameter: dnsmasq ------------------------------------------
+    dhcp_rsta: str ="64"  # dhcp range start
+    dhcp_rend: str ="79"  # "          end
+    dhcp_time: str ="12h" # dhcp lifetime
     # --- network parameter: input value  -------------------------------------
     nwrk_nics: list[str] | None = None  # network devices
     nwrk_devs: str | None = None  # network device  (ex. ens160)

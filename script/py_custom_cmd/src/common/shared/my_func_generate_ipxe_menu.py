@@ -104,10 +104,34 @@ def _generate_ipxe_menu_file(
             f"&& goto {_data_dist.name}-{_data_dist.version_id} ||"
         )
         _goto_target_lines.append(f":{_goto_name}")
-        _code_selection_lines.append(
-            f"{f'iseq ${{selected}} {_goto_name}':<{_item_width}} "
-            f"&& set vers {_data_dist.version_id} ||"
-        )
+
+        match _dist_name:
+            case (
+                "debian"
+                | "ubuntu"
+            ):
+                _code_selection_lines.append(
+                    f"{f'iseq ${{selected}} {_goto_name}':<{_item_width}} "
+                    f"&& set vers {_data_dist.version_id} ||"
+                )
+            case (
+                "fedora"
+                | "centos"
+                | "almalinux"
+                | "rockylinux"
+                | "miraclelinux"
+            ):
+                _code_selection_lines.append(
+                    f"{f'iseq ${{selected}} {_goto_name}':<{_item_width}} "
+                    f"&& set vers {str(_data_dist.version_id).split(".")[0]} ||"
+                )
+            case (
+                "opensuse"
+            ):
+                _code_selection_lines.append(
+                    f"{f'iseq ${{selected}} {_goto_name}':<{_item_width}} "
+                    f"&& set vers {_data_dist.version_id} ||"
+                )
     # -------------------------------------------------------------------------
     for _read_line in _conv_dist.splitlines():
         _stripped: str = _read_line.strip()

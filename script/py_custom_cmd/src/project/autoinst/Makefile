@@ -41,6 +41,8 @@ CFG_GUI       = --windowed
 MAIN_SCRIPT   = 
 EXE_NAME      = 
 
+OUTPUT_DIRS   = /srv/user/share/conf/script
+
 TARGET_SCRIPT = autoinst_cmd_early.py \
                 autoinst_cmd_late.py \
                 autoinst_cmd_part.py \
@@ -283,6 +285,7 @@ $(TARGET_EXES): %: %.py
 	@echo "🚀 ビルド中: $< -> dist/$@ (個別最適化モード)"
 	$(PYINSTALLER) $(BUILD_ONETYPE) $(BUILD_WINTYPE) $(LIB_DIRS) $(IMPORT_PKGS) $(EXCLUDE_PKGS) $(ADD_DATA_FILE) $(WORK_PATH) --name=$@ $<
 	@if [ -d $(TMP_WORK_DIR) ]; then rm -rf $(TMP_WORK_DIR); fi
+	@if [ -n $(OUTPUT_DIRS) ]; then cp --preserve=timestamps dist/$@ $(OUTPUT_DIRS); fi
 	@echo "--------------------------------------------------"
 	@echo "ビルド成功！ 'dist/$*' が生成されました。"
 	@echo "--------------------------------------------------"

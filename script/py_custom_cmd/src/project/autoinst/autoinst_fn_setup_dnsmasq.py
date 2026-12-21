@@ -76,7 +76,7 @@ def setup_dnsmasq(info_syst) -> None:
             file_backup(info_syst=info_syst, orig_path=_srvc_path, mode="init")
         # --- default.conf ----------------------------------------------------
         _trst_text: str = ""
-        for _dirs in ["/etc/dnsmasq.d", "/usr/share"]:
+        for _dirs in ["/etc/dnsmasq.d", "/usr/share/dnsmasq"]:
             _work_path: Path = Path(f"{_dirs}/trust-anchors.conf")
             _find_path: Path = addpath(base=_tget_path, path=_work_path)
             if _find_path.exists():
@@ -119,9 +119,9 @@ def setup_dnsmasq(info_syst) -> None:
 			{_fmat_parm.format(r"#dnssec", r'# "')}
 			
 			# --- dhcp --------------------------------------------------------------------
-			{_fmat_parm.format(f"dhcp-range={_data.ipv4_uadr}.0,proxy,24", r"# proxy dhcp")}
-			{_fmat_parm.format(f"#dhcp-range={_data.ipv4_uadr}.64,{_data.ipv4_uadr}.79,12h", r"# dhcp range")}
-			{_fmat_parm.format(r"#dhcp-option=option:netmask,255.255.255.0", r"#  1 netmask")}
+			{_fmat_parm.format(f"dhcp-range={_data.ipv4_uadr}.0,proxy,{_data.ipv4_prfx}", r"# proxy dhcp")}
+			{_fmat_parm.format(f"#dhcp-range={_data.ipv4_uadr}.{_data.dhcp_rsta},{_data.ipv4_uadr}.{_data.dhcp_rend},{_data.dhcp_time}", r"# dhcp range")}
+			{_fmat_parm.format(f"#dhcp-option=option:netmask,{_data.ipv4_mask}", r"#  1 netmask")}
 			{_fmat_parm.format(f"#dhcp-option=option:router,{_data.ipv4_gway}", r"#  3 router")}
 			{_fmat_parm.format(f"#dhcp-option=option:dns-server,{_data.ipv4_addr},{_data.ipv4_gway}", r"#  6 dns-server")}
 			{_fmat_parm.format(f"#dhcp-option=option:domain-name,{_data.nwrk_wgrp}", r"# 15 domain-name")}

@@ -58,8 +58,8 @@ def setup_netplan(info_syst) -> None:
                 _writ_text: str = cat(rf"""
 					{_tags_text}
 					network:
-					    version: 2
-					    renderer: NetworkManager
+					  version: 2
+					  renderer: NetworkManager
 				""")  # noqa: E101
                 fwrite(
                     dest_path=_conf_path,

@@ -68,7 +68,8 @@ def main():
         # --- function test ---------------------------------------------------
         _tget_path: Path = getattr(_data, "tget_path", None)
         _conf_path: Path = Path("common.cfg")
-        mkdir_share(info_syst=_info_syst)
+        if True:
+            mkdir_share(info_syst=_info_syst)
     except (OSError, Exception) as e:  # noqa: BLE001
         handle_fatal_error(_caller, e)
     finally:

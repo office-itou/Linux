@@ -19,6 +19,7 @@ from common.utils import (
 
 # --- import module -----------------------------------------------------------
 from autoinst_fn_file_backup import file_backup, file_origin
+from autoinst_fn_setup_network import get_range_ipv4, get_range_ipv6, get_range_link
 
 
 # --- class and function ------------------------------------------------------
@@ -53,24 +54,26 @@ def setup_samba(info_syst) -> None:
         if _result.returncode != 0 and _result.stderr:
             print(_result.stderr)
         # --- nsswitch.conf ---------------------------------------------------
+        # getent passwd, getent group
         _envs_list: dict[str, str] = os.environ.copy()
-        _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/nsswitch.conf"))
-        if _conf_path.exists():
-            file_backup(info_syst=info_syst, orig_path=_conf_path)
-            file_origin(info_syst=info_syst, orig_path=_conf_path)
-            _envs_list["_CONF_PATH"] = str(_conf_path)
-            _envs_list["_SAMB_NSSW"] = str(" ".join(_data.samb_nssw))
-            _shel_comd: str = r"""
-                /bin/sed -e '/^hosts:[ \t]\+/       {'
-                         -e 's/\(files\).*$/\1/'
-                         -e 's/$/ '"${_SAMB_NSSW}"'/}'
-                         -e '/^\(passwd\|group\|shadow\|gshadow\):[ \t]\+/ s/[ \t]\+winbind//'
-                         -i "${_CONF_PATH}"
-            """  # noqa: E501
-            _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
-            if _result.returncode != 0 and _result.stderr:
-                print(_result.stderr)
-            file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
+        # _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/nsswitch.conf"))
+        # if _conf_path.exists():
+        #    file_backup(info_syst=info_syst, orig_path=_conf_path)
+        #    file_origin(info_syst=info_syst, orig_path=_conf_path)
+        #    _envs_list["_CONF_PATH"] = str(_conf_path)
+        #    _envs_list["_SAMB_NSSW"] = str(" ".join(_data.samb_nssw))
+        #    _shel_comd: str = r"""
+        #        /bin/sed -e '/^hosts:[ \t]\+/       {'
+        #                 -e 's/\(files\).*$/\1/'
+        #                 -e 's/$/ '"${_SAMB_NSSW}"'/}'
+        #                 -e '/^\(passwd\|group\|shadow\|gshadow\):[ \t]\+/ {'
+        #                 -e 's/[ \t]\+winbind//}'
+        #                 -i "${_CONF_PATH}"
+        #    """  # noqa: E501
+        #    _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
+        #    if _result.returncode != 0 and _result.stderr:
+        #        print(_result.stderr)
+        #    file_backup(info_syst=info_syst, orig_path=_conf_path, mode="init")
         # --- smb.conf --------------------------------------------------------
         message_info(_caller, f"{'setup':<10}:smb.conf", omit=True)
         _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/samba/smb.conf"))
@@ -81,23 +84,25 @@ def setup_samba(info_syst) -> None:
             file_origin(info_syst=info_syst, orig_path=_conf_path)
             # <-- global settings section ------------------------------------>
             # allow insecure wide links = Yes
+            _ipv4_rang: str = get_range_ipv4(info_syst)
+            _ipv6_rang: str = get_range_ipv6(info_syst, ipv6raw=True)
+            _link_rang: str = get_range_link(info_syst, ipv6raw=True)
             _envs_list["_CONF_TEMP"] = str(_conf_temp)
             _envs_list["_NICS_HOST"] = _data.nwrk_host.upper()
             _envs_list["_NICS_WGRP"] = _data.nwrk_wgrp.upper()
             _envs_list["_NICS_NAME"] = _data.nwrk_devs
             _envs_list["_HOST_ALOW"] = (
-                f"{_data.ipv4_uadr}.0/{_data.ipv4_prfx} fe80::/10"
+                f"{_data.ipv4_lhst} {_data.ipv6_lhst} {_ipv4_rang} {_link_rang}"
             )
             _shel_comd: str = r"""
                 /bin/testparm -s -v                                                                   |
                 /bin/sed -ne '/^\[global\]$/,/^[ \t]*$/                                              {'
-                         -e  '/^[ \t]*map to guest[ \t]*=/d'
                          -e  '/^[ \t]*acl check permissions[ \t]*=/        s/^/#/'
                          -e  '/^[ \t]*allocation roundup size[ \t]*=/      s/^/#/'
                          -e  '/^[ \t]*allow nt4 crypto[ \t]*=/             s/^/#/'
                          -e  '/^[ \t]*blocking locks[ \t]*=/               s/^/#/'
-                         -e  '/^[ \t]*client NTLMv2 auth[ \t]*=/           s/^/#/'
                          -e  '/^[ \t]*client lanman auth[ \t]*=/           s/^/#/'
+                         -e  '/^[ \t]*client NTLMv2 auth[ \t]*=/           s/^/#/'
                          -e  '/^[ \t]*client plaintext auth[ \t]*=/        s/^/#/'
                          -e  '/^[ \t]*client schannel[ \t]*=/              s/^/#/'
                          -e  '/^[ \t]*client use spnego principal[ \t]*=/  s/^/#/'
@@ -109,8 +114,10 @@ def setup_samba(info_syst) -> None:
                          -e  '/^[ \t]*idmap backend[ \t]*=/                s/^/#/'
                          -e  '/^[ \t]*idmap gid[ \t]*=/                    s/^/#/'
                          -e  '/^[ \t]*idmap uid[ \t]*=/                    s/^/#/'
+                         -e  '/^[ \t]*interfaces[ \t]*=/                   s/^/#/'
                          -e  '/^[ \t]*lanman auth[ \t]*=/                  s/^/#/'
                          -e  '/^[ \t]*lsa over netlogon[ \t]*=/            s/^/#/'
+                         -e  '/^[ \t]*map to guest[ \t]*=/                 s/^/#/'
                          -e  '/^[ \t]*nbt client socket address[ \t]*=/    s/^/#/'
                          -e  '/^[ \t]*null passwords[ \t]*=/               s/^/#/'
                          -e  '/^[ \t]*raw NTLMv2 auth[ \t]*=/              s/^/#/'
@@ -122,30 +129,22 @@ def setup_samba(info_syst) -> None:
                          -e  '/^[ \t]*unicode[ \t]*=/                      s/^/#/'
                          -e  '/^[ \t]*winbind separator[ \t]*=/            s/^/#/'
                          -e  '/^[ \t]*allow insecure wide links[ \t]*=/    s/=.*$/= Yes/'
-                         -e  '/^[ \t]*dos charset[ \t]*=/                  s/=.*$/= CP932/'
-                         -e  '/^[ \t]*unix password sync[ \t]*=/           s/=.*$/= No/'
+                         -e  '/^[ \t]*deadtime[ \t]*=/                     s/=.*$/= 60/'
                          -e  '/^[ \t]*disable netbios[ \t]*=/              s/=.*$/= Yes/'
-                         -e  '/^[ \t]*smb ports[ \t]*=/                    s/=.*$/= 445/'
-                         -e  '/^[ \t]*server smb transports[ \t]*=/        s/=.*$/= 445/'
-                         -e  '/^[ \t]*netbios name[ \t]*=/                 s/=.*$/= '"${_NICS_HOST}"'/'
-                         -e  '/^[ \t]*workgroup[ \t]*=/                    s/=.*$/= '"${_NICS_WGRP}"'/'
+                         -e  '/^[ \t]*dns proxy[ \t]*=/                    s/=.*$/= No/'
+                         -e  '/^[ \t]*dos charset[ \t]*=/                  s/=.*$/= CP932/'
+                         -e  '/^[ \t]*invalid users[ \t]*=/                s/=.*$/= root/'
                          -e  '/^[ \t]*log level =/                         s/=.*$/= 0/'
-                         -e  '/^[ \t]*bind interfaces only[ \t]*=/                                   {'
-                         -e  '                                             s/^/#/'
-                         -e  '                                             s/=.*$/= yes/'
-                         -e  '                                                                       }'
-                         -e  '/^[ \t]*interfaces[ \t]*=/                                             {'
-                         -e  '                                             s/^/#/'
-                         -e  '                                             s/=.*$/= '"${_NICS_NAME}"'/'
-                         -e  '                                                                       }'
-                         -e  '/^[ \t]*hosts allow[ \t]*=/                                            {'
-                         -e  '                                             s/^/#/'
-                         -e  '                                             s%=.*$%= '"${_HOST_ALOW}"'%'
-                         -e  '                                                                       }'
-                         -e  '/^[ \t]*hosts deny[ \t]*=/                                             {'
-                         -e  '                                             s/^/#/'
-                         -e  '                                             s/=.*$/= ALL/'
-                         -e  '                                                                       }'
+                         -e  '/^[ \t]*netbios name[ \t]*=/                 s/=.*$/= '"${_NICS_HOST}"'/'
+                         -e  '/^[ \t]*server min protocol[ \t]*=/          s/=.*$/= SMB2/'
+                         -e  '/^[ \t]*server smb transports[ \t]*=/        s/=.*$/= 445/'
+                         -e  '/^[ \t]*smb ports[ \t]*=/                    s/=.*$/= 445/'
+                         -e  '/^[ \t]*unix password sync[ \t]*=/           s/=.*$/= No/'
+                         -e  '/^[ \t]*workgroup[ \t]*=/                    s/=.*$/= '"${_NICS_WGRP}"'/'
+                         -e  '/^[ \t]*bind interfaces only[ \t]*=/         s/=.*$/= yes/'
+                         -e  '/^[ \t]*interfaces[ \t]*=/                   s/=.*$/= '"${_NICS_NAME}"'/'
+                         -e  '/^[ \t]*hosts allow[ \t]*=/                  s%=.*$%= '"${_HOST_ALOW}"'%'
+                         -e  '/^[ \t]*hosts deny[ \t]*=/                   s/=.*$/= ALL/'
                          -e  'p                                                                      }'
                 > "${_CONF_TEMP:?}"
             """  # noqa: E501
@@ -294,7 +293,7 @@ def setup_samba(info_syst) -> None:
                 backup=False,
                 append=True,
             )
-            #file_backup(info_syst=info_syst, orig_path=_conf_temp, mode="init")
+            # file_backup(info_syst=info_syst, orig_path=_conf_temp, mode="init")
             # --- output ----------------------------------------------------------
             message_info(_caller, f"{'info':<10}:output", omit=True)
             _envs_list["_CONF_TEMP"] = str(_conf_temp)

@@ -69,7 +69,8 @@ def main():
         message_info(_caller, f"{'_tget_path':<10}:{_tget_path}", omit=True)
         # --- function test ---------------------------------------------------
         message_info(_caller, f"{'chroot':<10}:start ({_tget_path})", omit=True)
-        mkdir_share(info_syst=_info_syst)
+        if False:
+            mkdir_share(info_syst=_info_syst)
         _conf_path: Path = addpath(
             base=_tget_path, path=Path("/etc/selinux/config")
         )

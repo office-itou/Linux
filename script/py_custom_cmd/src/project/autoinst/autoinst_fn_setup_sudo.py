@@ -19,8 +19,7 @@ from common.utils import (
 )
 
 # --- import module -----------------------------------------------------------
-from autoinst_fn_file_backup import file_backup
-from autoinst_fn_file_backup import file_origin
+from autoinst_fn_file_backup import file_backup, file_origin
 
 
 # --- class and function ------------------------------------------------------
@@ -126,7 +125,7 @@ def setup_sudo(info_syst) -> None:
                              -e '/^ALL[ \t]\+ALL=(ALL\(\|:ALL\))[ \t]\+ALL[ \t]*/ s/^/#/'
                         ${_CONF_PATH:?}
                     >   ${_WORK_PATH:?}
-                """
+                """  # noqa: E501
                 _result: CompletedProcess = run_subprocess(_shel_comd, env=_envs_list)
                 if _result.returncode != 0 and _result.stderr:
                     print(_result.stderr)

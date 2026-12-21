@@ -112,9 +112,9 @@ def delpath(base: Path | None, path: Path | None) -> Path | None:
     _caller = get_caller_name()
     try:
         if isinstance(base, Path) and isinstance(path, Path):
-            return Path(f"/{path.relative_to(base)}").resolve()
+            return Path(f"/{path.relative_to(base)}")
         if not isinstance(base, Path) and isinstance(path, Path):
-            return Path(path).resolve()
+            return Path(path)
         if isinstance(base, Path) and not isinstance(path, Path):
             return None
         return None

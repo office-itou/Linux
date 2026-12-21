@@ -1,6 +1,5 @@
 # --- python library ----------------------------------------------------------
 import os
-import shutil
 from pathlib import Path
 
 # --- my library --------------------------------------------------------------
@@ -9,6 +8,7 @@ from common.utils import (
     cat,
     debug_logger,
     delpath,
+    find_command,
     find_serivce,
     fwrite,
     get_caller_name,
@@ -31,7 +31,7 @@ def setup_resolv(info_syst) -> None:
     try:
         # --- check command ---------------------------------------------------
         _conf_path: Path = addpath(base=_tget_path, path=Path("/etc/resolv.conf"))
-        if not shutil.which("resolvectl"):
+        if not find_command(tget_path=_tget_path, comd_name="resolvectl"):
             message_info(
                 _caller, f"{'info':<10}:setup for non systemd-resolved", omit=True
             )

@@ -71,7 +71,8 @@ def main():
         message_info(_caller, f"{'_tget_path':<10}:{_tget_path}", omit=True)
         # --- function test ---------------------------------------------------
         message_info(_caller, f"{'chroot':<10}:start ({_tget_path})", omit=True)
-        mkdir_share(info_syst=_info_syst)
+        if False:
+            mkdir_share(info_syst=_info_syst)
         _srvc_list: list[str] = ["apache2.service", "httpd.service"]
         _srvc_path: Path = find_serivce(tget_path=None, srvc_list=_srvc_list)
         _srvc_name = _srvc_path.name
